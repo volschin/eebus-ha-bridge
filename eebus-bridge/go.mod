@@ -17,7 +17,7 @@ require (
 	github.com/enbility/zeroconf/v2 v2.0.0-20240920094356-be1cae74fda6 // indirect
 	github.com/godbus/dbus/v5 v5.2.2 // indirect
 	github.com/golanguzb70/lrucache v1.2.0 // indirect
-	github.com/gorilla/websocket v1.5.3 // indirect
+	github.com/gorilla/websocket v1.5.4-0.20240701034025-d67f41855da4 // indirect
 	github.com/govalues/decimal v0.1.36 // indirect
 	github.com/miekg/dns v1.1.72 // indirect
 	github.com/rickb777/period v1.0.22 // indirect
