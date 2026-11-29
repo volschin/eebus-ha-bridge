@@ -17,6 +17,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  hass-breakage-radar:
+    name: Home Assistant Breakage Radar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: Booyaka101/hass-breakage-radar@0fd43cd26c0981117844b616c703cebdb44a2368 # v1.22.0
+        with:
+          fail-on: target
+          target-version: "2027.5"
+          require-complete: "true"
+
   # Detect which paths changed so Go jobs can be skipped when irrelevant
   changes:
     runs-on: ubuntu-latest
@@ -405,12 +418,13 @@ jobs:
 
   required:
     name: Required
-    needs: [changes, policy, go, docker, addon, test, cross-language, proto-governance]
+    needs: [hass-breakage-radar, changes, policy, go, docker, addon, test, cross-language, proto-governance]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Require every applicable CI job
         env:
+          RADAR_RESULT: ${{ needs.hass-breakage-radar.result }}
           CHANGES_RESULT: ${{ needs.changes.result }}
           POLICY_RESULT: ${{ needs.policy.result }}
           GO_RESULT: ${{ needs.go.result }}
@@ -422,7 +436,7 @@ jobs:
         run: |
           set -euo pipefail
           failed=0
-          for name in CHANGES POLICY GO DOCKER ADDON TEST CROSS_LANGUAGE PROTO_GOVERNANCE; do
+          for name in RADAR CHANGES POLICY GO DOCKER ADDON TEST CROSS_LANGUAGE PROTO_GOVERNANCE; do
             result_var="${name}_RESULT"
             result="${!result_var}"
             case "${result}" in
