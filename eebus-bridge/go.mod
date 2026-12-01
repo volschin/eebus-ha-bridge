@@ -4,8 +4,8 @@ go 1.27.0
 
 require (
 	github.com/enbility/eebus-go v0.7.1-0.20261129230330-a6f9ce22c6b5
-	github.com/enbility/ship-go v0.6.1-0.20261129224141-3a53ff5d3cda
-	github.com/enbility/spine-go v0.7.1-0.20260921145843-eb2cd4daba13
+	github.com/enbility/ship-go v0.7.0
+	github.com/enbility/spine-go v0.8.0
 	github.com/stretchr/testify v1.12.1
 	google.golang.org/grpc v1.85.0
 	google.golang.org/protobuf v1.36.12
@@ -13,13 +13,14 @@ require (
 )
 
 require (
-	github.com/enbility/go-avahi v0.0.0-20240909195612-d5de6b280d7a // indirect
+	github.com/enbility/go-avahi v1.1.0 // indirect
 	github.com/enbility/zeroconf/v2 v2.0.0-20240920094356-be1cae74fda6 // indirect
+	github.com/enbility/zeroconf/v3 v3.0.0 // indirect
 	github.com/godbus/dbus/v5 v5.2.2 // indirect
 	github.com/golanguzb70/lrucache v1.2.0 // indirect
 	github.com/gorilla/websocket v1.5.4-0.20240701034025-d67f41855da4 // indirect
 	github.com/govalues/decimal v0.1.36 // indirect
-	github.com/miekg/dns v1.1.72 // indirect
+	github.com/miekg/dns v1.1.73 // indirect
 	github.com/rickb777/period v1.0.22 // indirect
 	github.com/rickb777/plural v1.4.7 // indirect
 	github.com/stretchr/objx v0.5.3 // indirect
