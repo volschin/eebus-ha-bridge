@@ -117,7 +117,7 @@ func (w *MonitoringWrapper) Power(entity spineapi.EntityRemoteInterface) (float6
 }
 
 // PowerPerPhase returns the phase-specific momentary active power.
-func (w *MonitoringWrapper) PowerPerPhase(entity spineapi.EntityRemoteInterface) ([]float64, error) {
+func (w *MonitoringWrapper) PowerPerPhase(entity spineapi.EntityRemoteInterface) (map[model.ElectricalConnectionPhaseNameType]float64, error) {
 	if w.uc == nil {
 		return nil, errMonitoringNotInitialized
 	}
@@ -141,7 +141,7 @@ func (w *MonitoringWrapper) EnergyProduced(entity spineapi.EntityRemoteInterface
 }
 
 // CurrentPerPhase returns the phase-specific momentary current.
-func (w *MonitoringWrapper) CurrentPerPhase(entity spineapi.EntityRemoteInterface) ([]float64, error) {
+func (w *MonitoringWrapper) CurrentPerPhase(entity spineapi.EntityRemoteInterface) (map[model.ElectricalConnectionPhaseNameType]float64, error) {
 	if w.uc == nil {
 		return nil, errMonitoringNotInitialized
 	}
@@ -149,7 +149,7 @@ func (w *MonitoringWrapper) CurrentPerPhase(entity spineapi.EntityRemoteInterfac
 }
 
 // VoltagePerPhase returns the phase-specific voltage.
-func (w *MonitoringWrapper) VoltagePerPhase(entity spineapi.EntityRemoteInterface) ([]float64, error) {
+func (w *MonitoringWrapper) VoltagePerPhase(entity spineapi.EntityRemoteInterface) (map[model.ElectricalConnectionPhaseNameType]float64, error) {
 	if w.uc == nil {
 		return nil, errMonitoringNotInitialized
 	}

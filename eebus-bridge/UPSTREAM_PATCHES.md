@@ -1,10 +1,12 @@
 # Upstream patch inventory
 
-The bridge currently pins commit `0792a9f013a6` from the
+The bridge currently pins commit `c38984fed585` from the
 `github.com/volschin/eebus-go` branch `bridge-integration` because the required
 upstream changes have not been merged.
 
-Upstream base: `enbility/eebus-go@8583642861c3`
+Upstream base: [`enbility/eebus-go v0.8.0`](https://github.com/enbility/eebus-go/releases/tag/v0.8.0)
+(`986d623190dc`), together with SHIP v0.7.0 and SPINE v0.8.0.
+All 15 patch commits below are ancestors of the pinned fork revision.
 
 | Patch | Upstream base | Pinned commit | Purpose | Removal condition |
 |---|---|---|---|---|
@@ -29,7 +31,7 @@ The enbility PR rows are unmodified cherry-picks of their feature commits;
 volschin rows contain the bridge integration hardening that is still being
 prepared for upstream follow-ups. Merge commits that only update a PR branch from `dev` are not
 part of the patch queue because the integration branch already contains the
-newer `enbility/dev` base. Monitoring of DHW Temperature (#226) is now part of
+newer `enbility/dev` base. Monitoring of DHW Temperature (#226) is part of
 that base and has therefore been removed from the patch inventory. Remove the
 `replace` directive and this inventory once all listed patches are available in
 the eebus-go revision used by the bridge.
@@ -42,13 +44,21 @@ the eebus-go revision used by the bridge.
   (`features/client/feature.go`, `Feature.writeFullList`). If a newer write or
   authoritative notification has already updated that list, a late rejection
   overwrites the newer cache. A subsequent full-list write can therefore resend
-  superseded limit/key values. A focused characterization passes on the previous
-  fork revision and fails on this upstream implementation. This affects
+  superseded limit/key values. A focused regression test reproduces this on
+  both `0792a9f013a6` and the v0.8.0 fork integration. This affects
   non-partial `LoadControl.WriteLimitData` and
   `DeviceConfiguration.WriteKeyValues`, including the bridge's LPC/failsafe
-  writes, which do not wait for the device result. The fork's HVAC/Setpoint
-  heating and DHW write paths do not use this helper. Resolving this needs a
-  separate upstream cache-rollback fix.
+  writes, which do not wait for the device result. Production use of
+  non-partial LPC/failsafe writes requires a cache rollback fix. HVAC/Setpoint
+  heating and DHW writes use a separate path.
+- [SPINE #111](https://github.com/enbility/spine-go/pull/111) clears the
+  superseded SPINE connection's state on SHIP connection replacement. The
+  bridge retains the old entity references until the new SHIP connection is
+  reported as connected. Its connection health continues to count the old
+  heartbeat because the registry sees an already-connected SKI. A test from
+  the SHIP hub callbacks through SPINE and the LPC heartbeat handler confirmed
+  both gaps. Production acceptance requires proving that the bridge clears
+  the old references at replacement and waits for a new remote heartbeat.
 - `crhsf.CRHSF.WriteOperationMode` currently selects the first related mode ID
   whose description has the requested type. It does not deduplicate identical
   IDs or fail closed when several distinct IDs share that type. Unlike the

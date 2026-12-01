@@ -6,6 +6,7 @@ import (
 	"fmt"
 
 	spineapi "github.com/enbility/spine-go/api"
+	"github.com/enbility/spine-go/model"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	pb "github.com/volschin/eebus-bridge/gen/proto/eebus/v1"
@@ -32,11 +33,11 @@ type MonitoringService struct {
 type monitoringReader interface {
 	CompatibleEntity(string) eebus.EntityResolution
 	Power(spineapi.EntityRemoteInterface) (float64, error)
-	PowerPerPhase(spineapi.EntityRemoteInterface) ([]float64, error)
+	PowerPerPhase(spineapi.EntityRemoteInterface) (map[model.ElectricalConnectionPhaseNameType]float64, error)
 	EnergyConsumed(spineapi.EntityRemoteInterface) (float64, error)
 	EnergyProduced(spineapi.EntityRemoteInterface) (float64, error)
-	CurrentPerPhase(spineapi.EntityRemoteInterface) ([]float64, error)
-	VoltagePerPhase(spineapi.EntityRemoteInterface) ([]float64, error)
+	CurrentPerPhase(spineapi.EntityRemoteInterface) (map[model.ElectricalConnectionPhaseNameType]float64, error)
+	VoltagePerPhase(spineapi.EntityRemoteInterface) (map[model.ElectricalConnectionPhaseNameType]float64, error)
 	Frequency(spineapi.EntityRemoteInterface) (float64, error)
 	GenericMeasurements(string) ([]usecases.GenericMeasurement, error)
 }
@@ -261,44 +262,26 @@ func (s *MonitoringService) snapshotMeasurementsWithStates(ski string) (*pb.Meas
 		set([]pb.MeasurementId{pb.MeasurementId_MEASUREMENT_ID_POWER_CONSUMPTION}, err)
 	}
 
-	if values, err := readMetric("power-per-phase", resolved, s.monitoring.PowerPerPhase); err == nil {
-		ids := []pb.MeasurementId{pb.MeasurementId_MEASUREMENT_ID_POWER_L1, pb.MeasurementId_MEASUREMENT_ID_POWER_L2, pb.MeasurementId_MEASUREMENT_ID_POWER_L3}
-		set(ids, status.Error(codes.Unimplemented, "phase absent"))
-		for idx, value := range values {
-			appendMeasurement(&measurements, now, fmt.Sprintf("power_l%d", idx+1), value, "W")
-			if idx < len(ids) {
-				states[ids[idx]] = pb.SnapshotValueState_SNAPSHOT_VALUE_STATE_AVAILABLE
+	readPhases := func(label string, read func(spineapi.EntityRemoteInterface) (map[model.ElectricalConnectionPhaseNameType]float64, error), typePrefix, unit string) {
+		values, err := readMetric(label, resolved, read)
+		state := readState(err)
+		if err == nil {
+			state = pb.SnapshotValueState_SNAPSHOT_VALUE_STATE_UNSUPPORTED
+		}
+		for index := range linePhases {
+			id := measurementCatalog[fmt.Sprintf("%s%d", typePrefix, index+1)].id
+			states[id] = state
+		}
+		if err == nil {
+			for _, entry := range phaseMeasurements(values, typePrefix, unit, now) {
+				measurements = append(measurements, entry)
+				states[entry.GetId()] = pb.SnapshotValueState_SNAPSHOT_VALUE_STATE_AVAILABLE
 			}
 		}
-	} else {
-		set([]pb.MeasurementId{pb.MeasurementId_MEASUREMENT_ID_POWER_L1, pb.MeasurementId_MEASUREMENT_ID_POWER_L2, pb.MeasurementId_MEASUREMENT_ID_POWER_L3}, err)
 	}
-
-	if values, err := readMetric("current-per-phase", resolved, s.monitoring.CurrentPerPhase); err == nil {
-		ids := []pb.MeasurementId{pb.MeasurementId_MEASUREMENT_ID_CURRENT_L1, pb.MeasurementId_MEASUREMENT_ID_CURRENT_L2, pb.MeasurementId_MEASUREMENT_ID_CURRENT_L3}
-		set(ids, status.Error(codes.Unimplemented, "phase absent"))
-		for idx, value := range values {
-			appendMeasurement(&measurements, now, fmt.Sprintf("current_l%d", idx+1), value, "A")
-			if idx < len(ids) {
-				states[ids[idx]] = pb.SnapshotValueState_SNAPSHOT_VALUE_STATE_AVAILABLE
-			}
-		}
-	} else {
-		set([]pb.MeasurementId{pb.MeasurementId_MEASUREMENT_ID_CURRENT_L1, pb.MeasurementId_MEASUREMENT_ID_CURRENT_L2, pb.MeasurementId_MEASUREMENT_ID_CURRENT_L3}, err)
-	}
-
-	if values, err := readMetric("voltage-per-phase", resolved, s.monitoring.VoltagePerPhase); err == nil {
-		ids := []pb.MeasurementId{pb.MeasurementId_MEASUREMENT_ID_VOLTAGE_L1, pb.MeasurementId_MEASUREMENT_ID_VOLTAGE_L2, pb.MeasurementId_MEASUREMENT_ID_VOLTAGE_L3}
-		set(ids, status.Error(codes.Unimplemented, "phase absent"))
-		for idx, value := range values {
-			appendMeasurement(&measurements, now, fmt.Sprintf("voltage_l%d", idx+1), value, "V")
-			if idx < len(ids) {
-				states[ids[idx]] = pb.SnapshotValueState_SNAPSHOT_VALUE_STATE_AVAILABLE
-			}
-		}
-	} else {
-		set([]pb.MeasurementId{pb.MeasurementId_MEASUREMENT_ID_VOLTAGE_L1, pb.MeasurementId_MEASUREMENT_ID_VOLTAGE_L2, pb.MeasurementId_MEASUREMENT_ID_VOLTAGE_L3}, err)
-	}
+	readPhases("power-per-phase", s.monitoring.PowerPerPhase, "power_l", "W")
+	readPhases("current-per-phase", s.monitoring.CurrentPerPhase, "current_l", "A")
+	readPhases("voltage-per-phase", s.monitoring.VoltagePerPhase, "voltage_l", "V")
 
 	if value, err := readMetric("frequency", resolved, s.monitoring.Frequency); err == nil {
 		appendMeasurement(&measurements, now, "frequency", value, "Hz")
@@ -460,11 +443,11 @@ func (s *MonitoringService) attachMeasurementPayload(event *pb.MeasurementEvent,
 			}}
 		}
 	case pb.MeasurementEventType_MEASUREMENT_EVENT_POWER_PER_PHASE_UPDATED:
-		s.attachMetricList(event, ski, "power-per-phase", s.monitoring.PowerPerPhase, "power_l", "W")
+		s.attachPhaseMeasurements(event, ski, "power-per-phase", s.monitoring.PowerPerPhase, "power_l", "W")
 	case pb.MeasurementEventType_MEASUREMENT_EVENT_CURRENT_PER_PHASE_UPDATED:
-		s.attachMetricList(event, ski, "current-per-phase", s.monitoring.CurrentPerPhase, "current_l", "A")
+		s.attachPhaseMeasurements(event, ski, "current-per-phase", s.monitoring.CurrentPerPhase, "current_l", "A")
 	case pb.MeasurementEventType_MEASUREMENT_EVENT_VOLTAGE_PER_PHASE_UPDATED:
-		s.attachMetricList(event, ski, "voltage-per-phase", s.monitoring.VoltagePerPhase, "voltage_l", "V")
+		s.attachPhaseMeasurements(event, ski, "voltage-per-phase", s.monitoring.VoltagePerPhase, "voltage_l", "V")
 	case pb.MeasurementEventType_MEASUREMENT_EVENT_FREQUENCY_UPDATED:
 		if value, err := readMetric("frequency", s.resolveForRead(ski), s.monitoring.Frequency); err == nil {
 			event.Data = &pb.MeasurementEvent_Measurements{Measurements: measurementList(
@@ -506,26 +489,39 @@ func (s *MonitoringService) AttachMeasurementPayload(event *pb.MeasurementEvent,
 	s.attachMeasurementPayload(event, ski, eventType)
 }
 
-func (s *MonitoringService) attachMetricList(
+func (s *MonitoringService) attachPhaseMeasurements(
 	event *pb.MeasurementEvent,
 	ski string,
 	label string,
-	read func(spineapi.EntityRemoteInterface) ([]float64, error),
+	read func(spineapi.EntityRemoteInterface) (map[model.ElectricalConnectionPhaseNameType]float64, error),
 	typePrefix string,
 	unit string,
 ) {
 	values, err := readMetric(label, s.resolveForRead(ski), read)
-	if err != nil || len(values) == 0 {
+	if err != nil {
 		return
 	}
-	now := timestamppb.Now()
-	measurements := make([]*pb.MeasurementEntry, 0, len(values))
-	for index, value := range values {
-		measurements = append(measurements, newMeasurementEntry(
-			fmt.Sprintf("%s%d", typePrefix, index+1), value, unit, now,
-		))
+	measurements := phaseMeasurements(values, typePrefix, unit, timestamppb.Now())
+	if len(measurements) > 0 {
+		event.Data = &pb.MeasurementEvent_Measurements{Measurements: &pb.MeasurementList{Measurements: measurements}}
 	}
-	event.Data = &pb.MeasurementEvent_Measurements{Measurements: &pb.MeasurementList{Measurements: measurements}}
+}
+
+// The v1 measurement catalog has slots for phases A, B and C only.
+var linePhases = [...]model.ElectricalConnectionPhaseNameType{
+	model.ElectricalConnectionPhaseNameTypeA,
+	model.ElectricalConnectionPhaseNameTypeB,
+	model.ElectricalConnectionPhaseNameTypeC,
+}
+
+func phaseMeasurements(values map[model.ElectricalConnectionPhaseNameType]float64, typePrefix, unit string, now *timestamppb.Timestamp) []*pb.MeasurementEntry {
+	var measurements []*pb.MeasurementEntry
+	for index, phase := range linePhases {
+		if value, ok := values[phase]; ok {
+			appendMeasurement(&measurements, now, fmt.Sprintf("%s%d", typePrefix, index+1), value, unit)
+		}
+	}
+	return measurements
 }
 
 func measurementList(measurementType string, value float64, unit string) *pb.MeasurementList {
