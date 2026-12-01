@@ -10,9 +10,21 @@
   ],
   "packageRules": [
     {
-      "description": "go.mod replace pins the fork's bridge-integration branch (carries MDT patches); Renovate digest updates follow the fork's default 'dev' branch and would silently drop those patches",
+      "description": "go.mod replace pins the fork's reviewed bridge-integration commit with required heating and DHW patches",
       "matchPackageNames": ["github.com/volschin/eebus-go"],
       "enabled": false
+    },
+    {
+      "description": "Review Enbility release updates together with a manual check of the effective fork pin",
+      "matchManagers": ["gomod"],
+      "matchPackageNames": [
+        "github.com/enbility/eebus-go",
+        "github.com/enbility/ship-go",
+        "github.com/enbility/spine-go"
+      ],
+      "groupName": "Enbility Go modules",
+      "groupSlug": "enbility-go-modules",
+      "automerge": false
     }
   ]
 }

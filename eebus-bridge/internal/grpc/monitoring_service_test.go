@@ -8,6 +8,8 @@ import (
 
 	spineapi "github.com/enbility/spine-go/api"
 	"github.com/enbility/spine-go/mocks"
+	"github.com/enbility/spine-go/model"
+	"github.com/stretchr/testify/require"
 	pb "github.com/volschin/eebus-bridge/gen/proto/eebus/v1"
 	"github.com/volschin/eebus-bridge/internal/eebus"
 	bridgegrpc "github.com/volschin/eebus-bridge/internal/grpc"
@@ -38,6 +40,7 @@ type fakeMonitoringReader struct {
 	powerErr        error
 	energyErr       error
 	powerPhaseErr   error
+	powerPhases     map[model.ElectricalConnectionPhaseNameType]float64
 }
 
 func (f *fakeMonitoringReader) CompatibleEntity(string) eebus.EntityResolution {
@@ -49,8 +52,15 @@ func (f *fakeMonitoringReader) Power(spineapi.EntityRemoteInterface) (float64, e
 	return 600, f.powerErr
 }
 
-func (f *fakeMonitoringReader) PowerPerPhase(spineapi.EntityRemoteInterface) ([]float64, error) {
-	return []float64{100, 200, 300}, f.powerPhaseErr
+func (f *fakeMonitoringReader) PowerPerPhase(spineapi.EntityRemoteInterface) (map[model.ElectricalConnectionPhaseNameType]float64, error) {
+	if f.powerPhases != nil {
+		return f.powerPhases, f.powerPhaseErr
+	}
+	return map[model.ElectricalConnectionPhaseNameType]float64{
+		model.ElectricalConnectionPhaseNameTypeA: 100,
+		model.ElectricalConnectionPhaseNameTypeB: 200,
+		model.ElectricalConnectionPhaseNameTypeC: 300,
+	}, f.powerPhaseErr
 }
 
 func (f *fakeMonitoringReader) EnergyConsumed(spineapi.EntityRemoteInterface) (float64, error) {
@@ -61,12 +71,20 @@ func (*fakeMonitoringReader) EnergyProduced(spineapi.EntityRemoteInterface) (flo
 	return 12, nil
 }
 
-func (*fakeMonitoringReader) CurrentPerPhase(spineapi.EntityRemoteInterface) ([]float64, error) {
-	return []float64{1, 2, 3}, nil
+func (*fakeMonitoringReader) CurrentPerPhase(spineapi.EntityRemoteInterface) (map[model.ElectricalConnectionPhaseNameType]float64, error) {
+	return map[model.ElectricalConnectionPhaseNameType]float64{
+		model.ElectricalConnectionPhaseNameTypeA: 1,
+		model.ElectricalConnectionPhaseNameTypeB: 2,
+		model.ElectricalConnectionPhaseNameTypeC: 3,
+	}, nil
 }
 
-func (*fakeMonitoringReader) VoltagePerPhase(spineapi.EntityRemoteInterface) ([]float64, error) {
-	return []float64{230, 231, 232}, nil
+func (*fakeMonitoringReader) VoltagePerPhase(spineapi.EntityRemoteInterface) (map[model.ElectricalConnectionPhaseNameType]float64, error) {
+	return map[model.ElectricalConnectionPhaseNameType]float64{
+		model.ElectricalConnectionPhaseNameTypeA: 230,
+		model.ElectricalConnectionPhaseNameTypeB: 231,
+		model.ElectricalConnectionPhaseNameTypeC: 232,
+	}, nil
 }
 
 func (*fakeMonitoringReader) Frequency(spineapi.EntityRemoteInterface) (float64, error) {
@@ -195,6 +213,45 @@ func TestSnapshotMeasurementsClassifiesPartialReadFailuresPerLeaf(t *testing.T) 
 			t.Fatalf("%s state = %s", id, states[id])
 		}
 	}
+}
+
+func TestSparsePhaseMeasurementsKeepTheirIdentityInSnapshotAndStream(t *testing.T) {
+	reader := &fakeMonitoringReader{
+		entity: mocks.NewEntityRemoteInterface(t),
+		powerPhases: map[model.ElectricalConnectionPhaseNameType]float64{
+			model.ElectricalConnectionPhaseNameTypeB:  0,
+			model.ElectricalConnectionPhaseNameTypeC:  300,
+			model.ElectricalConnectionPhaseNameTypeAb: 400,
+		},
+	}
+	svc := bridgegrpc.NewMonitoringService(reader, bridgegrpc.MonitoringReaders{}, nil, nil)
+	measurements, states, err := svc.SnapshotMeasurementsWithStates(testValidSKI)
+	require.NoError(t, err)
+
+	power := make(map[pb.MeasurementId]float64)
+	for _, measurement := range measurements.GetMeasurements() {
+		switch measurement.GetId() {
+		case pb.MeasurementId_MEASUREMENT_ID_POWER_L1, pb.MeasurementId_MEASUREMENT_ID_POWER_L2, pb.MeasurementId_MEASUREMENT_ID_POWER_L3:
+			power[measurement.GetId()] = measurement.GetValue()
+		}
+	}
+	require.Equal(t, map[pb.MeasurementId]float64{
+		pb.MeasurementId_MEASUREMENT_ID_POWER_L2: 0,
+		pb.MeasurementId_MEASUREMENT_ID_POWER_L3: 300,
+	}, power)
+	require.Equal(t, pb.SnapshotValueState_SNAPSHOT_VALUE_STATE_UNSUPPORTED, states[pb.MeasurementId_MEASUREMENT_ID_POWER_L1])
+	require.Equal(t, pb.SnapshotValueState_SNAPSHOT_VALUE_STATE_AVAILABLE, states[pb.MeasurementId_MEASUREMENT_ID_POWER_L2])
+	require.Equal(t, pb.SnapshotValueState_SNAPSHOT_VALUE_STATE_AVAILABLE, states[pb.MeasurementId_MEASUREMENT_ID_POWER_L3])
+
+	eventType := pb.MeasurementEventType_MEASUREMENT_EVENT_POWER_PER_PHASE_UPDATED
+	event := &pb.MeasurementEvent{Ski: testValidSKI, EventType: eventType}
+	svc.AttachMeasurementPayload(event, testValidSKI, eventType)
+	entries := event.GetMeasurements().GetMeasurements()
+	require.Len(t, entries, 2)
+	require.Equal(t, pb.MeasurementId_MEASUREMENT_ID_POWER_L2, entries[0].GetId())
+	require.Zero(t, entries[0].GetValue())
+	require.Equal(t, pb.MeasurementId_MEASUREMENT_ID_POWER_L3, entries[1].GetId())
+	require.Equal(t, float64(300), entries[1].GetValue())
 }
 
 func TestAttachMeasurementPayloadConvertsEveryDetailDomainOnce(t *testing.T) {
