@@ -1,12 +1,15 @@
 # Upstream patch inventory
 
-The bridge currently pins commit `c38984fed585` from the
+The bridge currently pins commit `ad71b3c94e11` from the
 `github.com/volschin/eebus-go` branch `bridge-integration` because the required
 upstream changes have not been merged.
 
 Upstream base: [`enbility/eebus-go v0.8.0`](https://github.com/enbility/eebus-go/releases/tag/v0.8.0)
 (`986d623190dc`), together with SHIP v0.7.0 and SPINE v0.8.0.
-All 15 patch commits below are ancestors of the pinned fork revision.
+All 15 heating and hot-water patch commits below are ancestors of the pinned
+fork revision. That revision also includes the event filtering, error wrapping,
+and scenario concurrency backports from
+[volschin/eebus-go#9](https://github.com/volschin/eebus-go/pull/9).
 
 | Patch | Upstream base | Pinned commit | Purpose | Removal condition |
 |---|---|---|---|---|
