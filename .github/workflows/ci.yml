@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: Booyaka101/hass-breakage-radar@ebe1d3ba247f647ab827d003b0b202ba40e518bb # v1.25.0
+      - uses: Booyaka101/hass-breakage-radar@7589346ff98f04a4d210cbb29ba5783eac135726 # v1.26.0
         with:
           fail-on: target
           target-version: "2027.5"
