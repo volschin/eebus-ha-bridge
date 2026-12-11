@@ -276,7 +276,7 @@ Die Integration nutzt **gRPC Streaming** (Server-Sent Events) fuer Echtzeit-Upda
 |--------|-----|-------------|
 | `sensor.eebus_power_consumption` | sensor | Aktuelle elektr. Leistung (W) |
 | `sensor.eebus_consumption_limit` | sensor | Aktuell gesetztes LPC-Limit (W), readonly |
-| `binary_sensor.eebus_heat_pump_active` | binary_sensor | Verdichter laeuft, abgeleitet aus Leistungsaufnahme > 100 W |
+| `binary_sensor.eebus_heat_pump_active` | binary_sensor | Aktivitaet der Waermepumpe, abgeleitet aus Leistungsaufnahme > 100 W |
 
 ### Steuerung
 
@@ -288,7 +288,7 @@ Die Integration nutzt **gRPC Streaming** (Server-Sent Events) fuer Echtzeit-Upda
 | `climate.eebus_room_heating` | climate | Raumheizung mit Ist-/Solltemperatur und `auto`/`on`/`off`; Grenzen und Optionen kommen vom Geraet |
 | `switch.eebus_lpc_active` | switch | Limit aktivieren/deaktivieren |
 | `switch.eebus_dhw_boost` | switch | Warmwasser-Einmalladung aktivieren/deaktivieren |
-| `select.eebus_compressor_flexibility` | select | OHPCF-Verdichter-Flexibilitaet: `on`/`paused`/`off`, nur vorhanden wenn WP ein Angebot meldet |
+| `select.eebus_compressor_flexibility` | select | [Optionalen Verdichterlauf steuern](#verdichter-flexibilität-ohpcf) |
 
 ### Diagnose
 
@@ -297,6 +297,7 @@ Die Integration nutzt **gRPC Streaming** (Server-Sent Events) fuer Echtzeit-Upda
 | `binary_sensor.eebus_connected` | binary_sensor | EEBUS-Verbindungsstatus |
 | `binary_sensor.eebus_heartbeat_ok` | binary_sensor | Heartbeat-Problem: `on` bedeutet fehlender Heartbeat, `off` bedeutet gesund; standardmaessig deaktiviert |
 | `sensor.eebus_device_operating_state` | sensor | EEBUS-Geraete-Betriebszustand, z. B. `normalOperation` |
+| `sensor.eebus_compressor_flexibility_status` | sensor | [Status des optionalen Verdichterlaufs](#verdichter-flexibilität-ohpcf) |
 | `sensor.eebus_compressor_flexibility_power_estimate` | sensor | OHPCF geschaetzte Leistung des Angebots (W), standardmaessig deaktiviert |
 | `sensor.eebus_compressor_flexibility_power_max` | sensor | OHPCF maximale Leistung des Angebots (W), standardmaessig deaktiviert |
 
@@ -310,6 +311,50 @@ bestaetigen, bevor die Wiederherstellung erfolgreich ist. Die bestehende
 Backoff- und Neustartbegrenzung bleibt aktiv; SHIP-Identitaet und Konfiguration
 werden nicht neu erzeugt. Geraete ohne LPC-Heartbeat behalten die bisherige
 Monitoring-Pruefung.
+
+### Verdichter-Flexibilität (OHPCF)
+
+Über EEBUS kann die Wärmepumpe einen **optionalen Verdichterlauf** anbieten.
+Home Assistant kann dieses Angebot zum Beispiel bei PV-Überschuss nutzen, um
+Wärme auf Vorrat zu erzeugen. Die Wärmepumpe entscheidet, wann sie ein Angebot
+macht und welche Eingriffe sie erlaubt. Der normale Heiz- und Warmwasserbetrieb
+läuft weiterhin nach den Einstellungen der Wärmepumpe.
+
+Der Sensor **Verdichter-Flexibilität Status** zeigt, was mit diesem Angebot
+passiert. Die Werte in Klammern sind die Zustände für Automatisierungen.
+
+| Anzeige in Home Assistant | Bedeutung |
+|---------------------------|-----------|
+| Verfügbar (`available`) | Die Wärmepumpe bietet einen optionalen Lauf an. Er ist noch nicht eingeplant. |
+| Geplant (`scheduled`) | Der optionale Lauf ist eingeplant und hat noch nicht begonnen. |
+| Läuft (`running`) | Der optionale Lauf ist aktiv. |
+| Pausiert (`paused`) | Der optionale Lauf ist unterbrochen und kann fortgesetzt werden. |
+| Abgeschlossen (`completed`) | Der optionale Lauf ist regulär beendet. |
+| Gestoppt (`stopped`) | Der optionale Lauf wurde abgebrochen. |
+
+Die Auswahl **Verdichter-Flexibilität** steuert diesen Lauf. **Ein** (`on`)
+plant ein verfügbares Angebot ein oder setzt einen pausierten Lauf fort.
+**Pausiert** (`paused`) unterbricht einen laufenden Prozess, wenn die
+Wärmepumpe eine Pause erlaubt. **Aus** (`off`) bricht einen geplanten,
+laufenden oder pausierten Prozess ab, wenn die Wärmepumpe das erlaubt.
+Die Auswahl zeigt die aktuelle Einstellung und die im jeweiligen Zustand
+erlaubten Aktionen. Bei **Geplant** und **Läuft** zeigt sie **Ein**.
+Bei **Verfügbar**, **Abgeschlossen** und **Gestoppt** zeigt sie **Aus**.
+Die Steuerung setzt voraus, dass das Gerät OHPCF unterstützt und aktuelle
+OHPCF-Daten liefert.
+
+Steht der Status beispielsweise auf **Verfügbar** und die Auswahl auf **Aus**,
+wartet das Angebot auf eine Einplanung. Der Verdichter kann zu diesem
+Zeitpunkt bereits für die normale Raumheizung laufen.
+`binary_sensor.eebus_heat_pump_active` zeigt die aus der elektrischen
+Leistungsaufnahme abgeleitete Aktivität der Wärmepumpe an.
+
+Die beiden Diagnosesensoren **Geschätzte Leistung** und **Maximale Leistung**
+zeigen die von der Wärmepumpe gemeldeten Leistungswerte des optionalen Laufs in
+Watt. Beide sind standardmäßig deaktiviert und können in Home Assistant bei
+den Entitäten des Geräts aktiviert werden. Einen Wert zeigen sie, sobald die
+Wärmepumpe die jeweilige Leistungsangabe meldet. Den tatsächlichen Verbrauch
+siehst du in der Leistungsmessung. Eine Leistungsgrenze setzt du über LPC.
 
 ## Unterstuetzte Geraete
 
@@ -346,9 +391,10 @@ harte Leistungs-Obergrenze in Watt (`number.eebus_lpc_limit` + `switch.eebus_lpc
 Der Wert ist frei variabel, nicht nur die §14a-Stufe von 4,2 kW.
 
 > **Wichtig:** LPC ist eine *Decke*, kein *Boden*. Es begrenzt, was die
-> Waermepumpe maximal ziehen darf -- es **zwingt sie nicht** zum Verbrauch. Um
-> die WP aktiv zum Laden des Speichers bei Ueberschuss zu bewegen, brauchst du
-> den zweiten Hebel.
+> Waermepumpe maximal ziehen darf -- es **zwingt sie nicht** zum Verbrauch.
+> Bei Ueberschuss kann die Waermepumpe auf das unten beschriebene Netzsignal
+> reagieren. Wenn sie einen [optionalen Verdichterlauf](#verdichter-flexibilität-ohpcf)
+> anbietet, kann Home Assistant diesen auch direkt einplanen.
 
 **2. Kooperatives Netzsignal (MGCP-Grid-Provider, experimentell)** -- Die Bridge
 meldet der Waermepumpe die Bilanz am Hausanschluss (negativ = Einspeisung =
