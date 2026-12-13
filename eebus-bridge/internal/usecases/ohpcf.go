@@ -6,12 +6,12 @@ import (
 	"log"
 	"time"
 
-	eebusapi "github.com/enbility/eebus-go/api"
-	"github.com/enbility/eebus-go/features/client"
-	ucapi "github.com/enbility/eebus-go/usecases/api"
-	cemohpcf "github.com/enbility/eebus-go/usecases/cem/ohpcf"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
+	eebusapi "github.com/evcc-io/eebus-go/api"
+	"github.com/evcc-io/eebus-go/features/client"
+	ucapi "github.com/evcc-io/eebus-go/usecases/api"
+	cemohpcf "github.com/evcc-io/eebus-go/usecases/cem/ohpcf"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
 	"github.com/volschin/eebus-bridge/internal/eebus"
 )
 
@@ -40,24 +40,13 @@ func NewOHPCFWrapper(bus *eebus.EventBus, registry *eebus.DeviceRegistry, debugE
 	return &OHPCFWrapper{bus: bus, registry: registry, debug: debugEvents}
 }
 
-// Setup initialises the underlying eebus-go OHPCF use case for the given local
-// entity. It is idempotent: a second call is a no-op, so the use case and its
-// explicit event-bus subscription are registered exactly once. Like the LPC and
-// monitoring wrappers, the registration lives for the process lifetime and is not
-// torn down (the bridge stops by exiting), so no unsubscribe path is provided.
+// Setup creates the OHPCF use case once. NewOHPCF owns the event subscription.
 func (w *OHPCFWrapper) Setup(localEntity spineapi.EntityLocalInterface) {
 	if localEntity == nil || w.uc != nil {
 		return
 	}
 	w.localEntity = localEntity
 	w.uc = cemohpcf.NewOHPCF(localEntity, w.HandleEvent)
-
-	// Workaround for enbility/eebus-go#228: unlike NewMPC / NewLPC, NewOHPCF does
-	// not subscribe its concrete use case to the device event bus. Without this,
-	// OHPCF.HandleEvent never runs, so its connected() Subscribe()/Bind() to the
-	// remote SmartEnergyManagementPs feature is never issued and the SHIP trace
-	// shows no binding. Register it explicitly until #228 lands upstream.
-	_ = localEntity.Device().Events().Subscribe(w.uc)
 }
 
 // UseCase returns the underlying eebus-go OHPCF use case (may be nil before Setup).

@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	eebusapi "github.com/enbility/eebus-go/api"
-	mampc "github.com/enbility/eebus-go/usecases/ma/mpc"
-	"github.com/enbility/spine-go/model"
+	eebusapi "github.com/evcc-io/eebus-go/api"
+	mampc "github.com/evcc-io/eebus-go/usecases/ma/mpc"
+	"github.com/evcc-io/spine-go/model"
 	"github.com/volschin/eebus-bridge/internal/eebus"
 )
 

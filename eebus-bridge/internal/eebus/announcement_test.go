@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	shipcert "github.com/enbility/ship-go/cert"
-	"github.com/enbility/spine-go/mocks"
-	"github.com/enbility/spine-go/model"
+	shipcert "github.com/evcc-io/ship-go/cert"
+	"github.com/evcc-io/spine-go/mocks"
+	"github.com/evcc-io/spine-go/model"
 	"github.com/volschin/eebus-bridge/internal/config"
 )
 

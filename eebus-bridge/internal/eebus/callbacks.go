@@ -4,8 +4,8 @@ import (
 	"log"
 	"sync"
 
-	"github.com/enbility/eebus-go/api"
-	shipapi "github.com/enbility/ship-go/api"
+	"github.com/evcc-io/eebus-go/api"
+	shipapi "github.com/evcc-io/ship-go/api"
 )
 
 // Callbacks implements api.ServiceReaderInterface and dispatches events to the EventBus.
