@@ -7,6 +7,10 @@ Configuration/Monitoring of Room Heating durch die bereits im gepinnten
 `eebus-go`-Fork enthaltenen Upstream-PRs, ohne Änderung des bestehenden gRPC-
 oder Home-Assistant-Vertrags.
 
+Die Entwicklung folgt seit Dezember 2026 `evcc-io/eebus-go` auf `rollup`.
+Die Enbility-PRs und Pins unten dokumentieren die ursprüngliche Migration.
+Den aktuellen Stand beschreibt das [Patch-Inventar](../eebus-bridge/UPSTREAM_PATCHES.md).
+
 ## 1. Entscheidung
 
 Die bestehende Room-Heating-Funktion wird nicht neu entworfen. Climate-Entity,
@@ -52,8 +56,7 @@ Room Heating ist bereits produktiv vorhanden:
 - Home Assistant bildet `auto`, `on` und `off` auf `AUTO`, `HEAT` und `OFF` ab.
 - Das aktuelle Protobuf adressiert genau eine ausgehandelte `HVACRoom` per SKI.
 
-Der produktive Dependency-Satz enthält die benötigten Upstream-Beiträge bereits
-über:
+Zu Beginn der Migration galt folgender Pin:
 
 ```text
 replace github.com/enbility/eebus-go =>
@@ -685,10 +688,8 @@ Umsetzungsstand 2026-07-22:
   timeoutgebunden abgewartet; Geräteablehnung, read-only, Data-Unavailable und
   Context-Fehler bleiben auf die bestehenden Bridge-Sentinels abgebildet.
 - [x] Unit-, Composition- und vollständige Go-Suite für den Bridge-Teil grün.
-- [ ] CRHSF upstream auf eindeutige Mode-ID-Auflösung und Post-Result-Refresh
-  härten. Der aktuelle Pin `930469d6dd8e` wählt
-  bei mehreren IDs desselben Mode-Typs noch den ersten Treffer und refreshed
-  nach einem akzeptierten Write nicht explizit.
+- Die eindeutige Modusauflösung und das erneute Lesen nach Bestätigung
+  sind unter [OPEN-B2](open-items-consolidation-spec.md) dokumentiert.
 - [ ] Den gemeinsamen `features/client.NewFeature`-Sentinel aus §4.6 upstream
   einreichen und im Bridge-Mapping übernehmen; der aktuelle Pin liefert im
   Disconnect-Rennen weiterhin nicht klassifizierbare Textfehler.
@@ -856,11 +857,11 @@ Umsetzungsstand 2026-07-22:
 
 ### Phase 6 — Fork-Patches abbauen
 
-1. Nach Upstream-Merge #239–#242 und der nötigen Hardening-Follow-ups den
-   `bridge-integration`-Branch auf die neue `enbility/dev`-Basis setzen.
+1. `bridge-integration` mit `evcc-io/eebus-go:rollup` abgleichen und die
+   verbleibenden Unterschiede gemäß OPEN-A2 prüfen.
 2. Gemergte Zeilen aus `UPSTREAM_PATCHES.md` entfernen.
 3. Bridge gegen den exakten Upstream-Commit vollständig testen.
-4. `replace github.com/enbility/eebus-go` erst entfernen, wenn keine benötigten
+4. `replace github.com/evcc-io/eebus-go` erst entfernen, wenn keine benötigten
    Fork-Patches verbleiben.
 
 ## 9. Test-Spezifikation
