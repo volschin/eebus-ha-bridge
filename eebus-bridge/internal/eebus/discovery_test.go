@@ -5,9 +5,9 @@ import (
 	"sync"
 	"testing"
 
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/mocks"
-	"github.com/enbility/spine-go/model"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/mocks"
+	"github.com/evcc-io/spine-go/model"
 )
 
 // buildDeviceMock returns a remote-device mock advertising one entity and one use

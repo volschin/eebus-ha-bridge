@@ -8,11 +8,11 @@ import (
 	"testing"
 	"time"
 
-	eebusapi "github.com/enbility/eebus-go/api"
-	ucmocks "github.com/enbility/eebus-go/usecases/mocks"
-	spineapi "github.com/enbility/spine-go/api"
-	spinemocks "github.com/enbility/spine-go/mocks"
-	"github.com/enbility/spine-go/model"
+	eebusapi "github.com/evcc-io/eebus-go/api"
+	ucmocks "github.com/evcc-io/eebus-go/usecases/mocks"
+	spineapi "github.com/evcc-io/spine-go/api"
+	spinemocks "github.com/evcc-io/spine-go/mocks"
+	"github.com/evcc-io/spine-go/model"
 	"github.com/stretchr/testify/mock"
 )
 
@@ -103,6 +103,7 @@ func TestUpstreamRoomHeatingTemperatureWriterMapsSendFailuresWithoutFallback(t *
 		want error
 	}{
 		{name: "not writable", err: eebusapi.ErrNotSupported, want: ErrRoomHeatingNotWritable},
+		{name: "write operation unavailable", err: eebusapi.ErrOperationOnFunctionNotSupported, want: ErrRoomHeatingNotWritable},
 		{name: "cache unavailable", err: eebusapi.ErrDataNotAvailable, want: ErrRoomHeatingDataUnavailable},
 		{name: "invalid cached data", err: eebusapi.ErrDataInvalid, want: ErrRoomHeatingDataUnavailable},
 		{name: "disconnected", err: eebusapi.ErrDeviceDisconnected, want: ErrRoomHeatingDataUnavailable},

@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	shipapi "github.com/enbility/ship-go/api"
-	spineapi "github.com/enbility/spine-go/api"
+	shipapi "github.com/evcc-io/ship-go/api"
+	spineapi "github.com/evcc-io/spine-go/api"
 	"github.com/volschin/eebus-bridge/internal/eebus"
 )
 

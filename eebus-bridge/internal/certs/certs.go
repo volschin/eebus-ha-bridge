@@ -9,7 +9,7 @@ import (
 	"os"
 	"path/filepath"
 
-	shipcert "github.com/enbility/ship-go/cert"
+	shipcert "github.com/evcc-io/ship-go/cert"
 )
 
 // EnsureCertificate returns a TLS certificate using this priority:

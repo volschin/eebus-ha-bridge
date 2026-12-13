@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	eebusapi "github.com/enbility/eebus-go/api"
-	mamot "github.com/enbility/eebus-go/usecases/ma/mot"
+	eebusapi "github.com/evcc-io/eebus-go/api"
+	mamot "github.com/evcc-io/eebus-go/usecases/ma/mot"
 	"github.com/volschin/eebus-bridge/internal/eebus"
 	"github.com/volschin/eebus-bridge/internal/usecases"
 )
