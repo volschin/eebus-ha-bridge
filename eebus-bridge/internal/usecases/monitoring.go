@@ -88,7 +88,7 @@ func (w *MonitoringWrapper) HandleEvent(ski string, device spineapi.DeviceRemote
 		eventType = eebus.EventTypeMonitoringEnergyConsumedUpdated
 	case mampc.DataUpdateEnergyProduced:
 		eventType = eebus.EventTypeMonitoringEnergyProducedUpdated
-	case mampc.DataUpdateCurrentsPerPhase:
+	case mampc.DataUpdateCurrentPerPhase:
 		eventType = eebus.EventTypeMonitoringCurrentsPerPhaseUpdated
 	case mampc.DataUpdateVoltagePerPhase:
 		eventType = eebus.EventTypeMonitoringVoltagePerPhaseUpdated
