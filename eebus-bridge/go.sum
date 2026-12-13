@@ -2,10 +2,16 @@ github.com/enbility/go-avahi v1.1.0 h1:b8N49/Sx4WU6pvvISEo6TFuEHgoUg+MEK5m9JhGg/
 github.com/enbility/go-avahi v1.1.0/go.mod h1:H64mhYcAQUGUUnVqMdZQf93kPecH4M79xwH95Lddt3U=
 github.com/evcc-io/ship-go v0.6.1-0.20261211124400-465cecb4bca6 h1:+LBvpG1Wo5UXAglP3mBkcG0UrGzUdS/lR2dxMXcDnrs=
 github.com/evcc-io/ship-go v0.6.1-0.20261211124400-465cecb4bca6/go.mod h1:v3Sq5baNL27vUa70DuCksNBSPBHcX+d5+KAZ4KKwVn4=
+github.com/evcc-io/ship-go v1.0.0 h1:9mV0vlvSsaewQ2yDjWbJRmJ7Ex5If7TbV0WCFyrroE0=
+github.com/evcc-io/ship-go v1.0.0/go.mod h1:gvgJ9IiW8bVO6z5CAi4nRbgKnzZCeNOAlUECriso4n4=
 github.com/evcc-io/spine-go v0.7.1-0.20261212193530-eb4f485f35df h1:tSPYHSAsfq+XP4jEVJpDh9Sk1PahoKrZq0Bf4pJ3dPA=
 github.com/evcc-io/spine-go v0.7.1-0.20261212193530-eb4f485f35df/go.mod h1:EvvlSfk3RwiJU1YrNVErjM50/Sd9JYkxZT8Oyf4uHu8=
+github.com/evcc-io/spine-go v1.0.1 h1:5v+3Sig3ph1CaHsK9NwtuEZJmO3n5ce/xIkOTCQYeu4=
+github.com/evcc-io/spine-go v1.0.1/go.mod h1:6sxErBwVXaBvqXdj90VhsWkmec5iUJAevRY6jJPAkV4=
 github.com/evcc-io/zeroconf/v3 v3.0.1-0.20261211124215-7a9cc31f7b82 h1:XHcUr8YQv8Wvc12w1TjI/x1G2YHGsGsz8AUyX7n5BWc=
 github.com/evcc-io/zeroconf/v3 v3.0.1-0.20261211124215-7a9cc31f7b82/go.mod h1:J0wv+NJQM5/k+f3yec0la4iOGpkK+93NRaN0dh7di1k=
+github.com/evcc-io/zeroconf/v3 v3.1.0 h1:TSWenv/sdHuXq8bp7oyWIU6ZatP+Jv7TPNjUbiw+lkY=
+github.com/evcc-io/zeroconf/v3 v3.1.0/go.mod h1:hSSkZK8esQIVQkqUlB0iCkSqe05Ps5wlZJla0/WHOw8=
 github.com/godbus/dbus/v5 v5.2.2 h1:TUR3TgtSVDmjiXOgAAyaZbYmIeP3DPkld3jgKGV8mXQ=
 github.com/godbus/dbus/v5 v5.2.2/go.mod h1:3AAv2+hPq5rdnr5txxxRwiGjPXamgoIHgz9FPBfOp3c=
 github.com/golang/protobuf v1.5.4 h1:i7eJL8qZTpSEXOPTxNKhASYpMn+8e5Q6AdndVa1dWek=

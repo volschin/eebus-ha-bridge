@@ -4,8 +4,8 @@ go 1.27.0
 
 require (
 	github.com/evcc-io/eebus-go v0.0.0-20261212193738-e39be9c975ce
-	github.com/evcc-io/ship-go v0.6.1-0.20261211124400-465cecb4bca6
-	github.com/evcc-io/spine-go v0.7.1-0.20261212193530-eb4f485f35df
+	github.com/evcc-io/ship-go v1.0.0
+	github.com/evcc-io/spine-go v1.0.1
 	github.com/stretchr/testify v1.12.1
 	google.golang.org/grpc v1.85.0
 	google.golang.org/protobuf v1.36.12
@@ -14,7 +14,7 @@ require (
 
 require (
 	github.com/enbility/go-avahi v1.1.0 // indirect
-	github.com/evcc-io/zeroconf/v3 v3.0.1-0.20261211124215-7a9cc31f7b82 // indirect
+	github.com/evcc-io/zeroconf/v3 v3.1.0 // indirect
 	github.com/godbus/dbus/v5 v5.2.2 // indirect
 	github.com/golanguzb70/lrucache v1.2.0 // indirect
 	github.com/gorilla/websocket v1.5.4-0.20240701034025-d67f41855da4 // indirect
