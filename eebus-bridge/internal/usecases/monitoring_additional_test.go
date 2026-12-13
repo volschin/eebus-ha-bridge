@@ -52,7 +52,7 @@ func TestMonitoringRoutesRemainingEventTypes(t *testing.T) {
 	}{
 		{"power per phase", mampc.DataUpdatePowerPerPhase, eebus.EventTypeMonitoringPowerPerPhaseUpdated},
 		{"energy produced", mampc.DataUpdateEnergyProduced, eebus.EventTypeMonitoringEnergyProducedUpdated},
-		{"currents per phase", mampc.DataUpdateCurrentsPerPhase, eebus.EventTypeMonitoringCurrentsPerPhaseUpdated},
+		{"currents per phase", mampc.DataUpdateCurrentPerPhase, eebus.EventTypeMonitoringCurrentsPerPhaseUpdated},
 		{"voltage per phase", mampc.DataUpdateVoltagePerPhase, eebus.EventTypeMonitoringVoltagePerPhaseUpdated},
 		{"support", mampc.UseCaseSupportUpdate, eebus.EventTypeMonitoringUseCaseSupportUpdated},
 	}
