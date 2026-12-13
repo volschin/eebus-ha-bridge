@@ -1,16 +1,17 @@
 # evcc integration and patch inventory
 
 The bridge imports [evcc-io/eebus-go](https://github.com/evcc-io/eebus-go)
-from `rollup` at [e39be9c975ce](https://github.com/evcc-io/eebus-go/commit/e39be9c975ce).
-The Go replacement selects the tested [bridge-integration revision](https://github.com/volschin/eebus-go/commit/b5da2f558df7)
-`b5da2f558df7` from [volschin/eebus-go#10](https://github.com/volschin/eebus-go/pull/10).
-The library keeps the evcc module path. SHIP (`465cecb4bca6`), SPINE
-(`eb4f485f35df`) and zeroconf (`7a9cc31f7b82`) also come from evcc-io.
+from `rollup` at [2c2e996bf1fd](https://github.com/evcc-io/eebus-go/commit/2c2e996bf1fd).
+The Go replacement selects [d51d56f2653d](https://github.com/volschin/eebus-go/commit/d51d56f2653d)
+from [volschin/eebus-go#11](https://github.com/volschin/eebus-go/pull/11).
+It includes [evcc-io/eebus-go#207](https://github.com/evcc-io/eebus-go/pull/207)
+at `dc4226201346`. The library keeps the evcc module path and selects
+SHIP `v1.0.0`, SPINE `d993f03f0a8b` and zeroconf `v3.1.0`.
 
 ## Updating the stack
 
 Fetch evcc's `rollup` into the library checkout. Compare the current base
-with the effective replacement using `git diff e39be9c975ce b5da2f558df7 -- features usecases go.mod`.
+with the effective replacement using `git diff dc4226201346 d51d56f2653d -- features usecases go.mod`.
 Keep the fork's own CI. Check the behavior below against the new base,
 then update both eebus-go versions in the bridge and run `go mod tidy`.
 Renovate skips both eebus-go pins. Check the selected transport modules
@@ -38,17 +39,17 @@ takes the following implementations directly from evcc.
 | MRHSF (#242 and volschin #4) | #20 and unique system function resolution in #97 |
 | MDSF and CDSF (#246, #247) | #16 and #15 with shared system function handling |
 | Runtime backports (volschin #9) | #5, #6, #12, #116 and #144 cover scenario concurrency, error wrapping and key filtering |
+| Electrical characteristic filters and measurement invalidations | #203 matches characteristic and connection IDs when present and delivers invalidations carrying only a value state |
+| SPINE event snapshot isolation | The selected SPINE revision includes [evcc-io/spine-go#92](https://github.com/evcc-io/spine-go/pull/92) |
 
 ## Remaining differences
 
 | Fork commit | Behavior required before retiring the change |
 |---|---|
-| `1579c15` | Match electrical characteristic IDs when present and deliver measurement invalidations carrying only a value state. |
 | `9609fcd` | An Energy Guard read with missing watts returns unavailable. An explicit zero remains valid. With evcc #2 alone, Home Assistant could activate an inactive limit with a fabricated 0 W. |
-| `9ac81be` | Expose HVAC and Setpoint write permissions. Abort on a failed full-list merge and preserve unrelated entries (volschin #1). Keep evcc's partial writes and guarded cache rollback (#117). |
-| `b854361` | Retain CDT (Enbility #249 and volschin #1) pending [evcc #185](https://github.com/evcc-io/eebus-go/pull/185). Verify unique relations, complete constraints, step validation and accepted-result refresh before replacing it. The bridge still owns its existing DHW setpoint path. |
+| `9ac81be` | Expose HVAC and Setpoint write permissions and preserve the HVAC merge-error classification used by the bridge. Full-list merge safeguards use evcc #224 and #207. |
+| `b854361` | Retain the fork CDT with complete constraint and step validation. [evcc #185](https://github.com/evcc-io/eebus-go/pull/185) is in the base and #207 adds shared write checks. The bridge continues to use its own DHW setpoint path. |
 | `f954655` | Preserve independent CDSF mode and boost capabilities, unique mode IDs and refresh after acceptance (volschin #1–3). Preserve complete CRHT room-air state and mode-independent writes with range, step and presence checks (#5–6). Heating and DHW tolerate an omitted mode-change flag and reject explicit false. |
-| `b5da2f5` | Use SPINE with [event snapshot isolation](https://github.com/evcc-io/spine-go/pull/92). The older pin races when an LPC notify updates a list while an event handler reads it. Retire this override once the evcc base includes the fix. |
 
 ## Known limitations
 
