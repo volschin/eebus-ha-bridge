@@ -5,7 +5,7 @@ go 1.27.0
 require (
 	github.com/evcc-io/eebus-go v1.0.2-0.20261213210447-2c2e996bf1fd
 	github.com/evcc-io/ship-go v1.0.0
-	github.com/evcc-io/spine-go v1.0.2-0.20261213203508-d993f03f0a8b
+	github.com/evcc-io/spine-go v1.0.2-0.20261214114739-b090d01fa38d
 	github.com/stretchr/testify v1.12.1
 	google.golang.org/grpc v1.85.0
 	google.golang.org/protobuf v1.36.12
