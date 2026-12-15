@@ -10,20 +10,20 @@
   ],
   "packageRules": [
     {
-      "description": "go.mod replace pins the fork's reviewed bridge-integration commit with required heating and DHW patches",
-      "matchPackageNames": ["github.com/volschin/eebus-go"],
+      "description": "Review the evcc base and the effective bridge-integration replacement together",
+      "matchPackageNames": ["github.com/evcc-io/eebus-go", "github.com/volschin/eebus-go"],
       "enabled": false
     },
     {
-      "description": "Review Enbility release updates together with a manual check of the effective fork pin",
+      "description": "Review transport changes against the pinned evcc stack",
       "matchManagers": ["gomod"],
       "matchPackageNames": [
-        "github.com/enbility/eebus-go",
-        "github.com/enbility/ship-go",
-        "github.com/enbility/spine-go"
+        "github.com/evcc-io/ship-go",
+        "github.com/evcc-io/spine-go",
+        "github.com/evcc-io/zeroconf/v3"
       ],
-      "groupName": "Enbility Go modules",
-      "groupSlug": "enbility-go-modules",
+      "groupName": "evcc Go modules",
+      "groupSlug": "evcc-go-modules",
       "automerge": false
     }
   ]

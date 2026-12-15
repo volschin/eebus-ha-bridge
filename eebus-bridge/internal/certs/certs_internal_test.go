@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	shipcert "github.com/enbility/ship-go/cert"
+	shipcert "github.com/evcc-io/ship-go/cert"
 )
 
 func TestEnsureCertificateRejectsInvalidExplicitAndStoredPairs(t *testing.T) {
