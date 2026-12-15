@@ -260,9 +260,9 @@ Bridge-Adresse, Sicherheitsmodus, CA-Zertifikat oder Token aendern:
 
 ## Daten-Aktualisierung
 
-Die Integration nutzt **gRPC Streaming** (Server-Sent Events) fuer Echtzeit-Updates. Bei Stream-Abbruch wechselt sie automatisch auf **Polling** (5-Minuten-Intervall) und verbindet den Stream im Hintergrund neu.
+Die Integration nutzt **gRPC Streaming** fuer Echtzeit-Updates. Bei Stream-Abbruch wechselt sie automatisch auf **Polling** (5-Minuten-Intervall) und verbindet den Stream im Hintergrund neu.
 
-- **Leistungsmessung:** Event-basiert (ca. alle 60s vom Inverter)
+- **Leistungsmessung:** Bei neuen Werten vom Gateway. Beim VR940 wurde ein Abstand von etwa einer Minute beobachtet.
 - **LPC-Limits:** Event-basiert (bei Aenderung)
 - **Warmwasser-Solltemperatur:** Event-basiert (bei Aenderung)
 - **Warmwasser-Boost/Betriebsart:** Event-basiert (bei Aenderung)
@@ -597,9 +597,37 @@ Anschliessend im Bridge-Log nach `[SHIP DEBUG]`/`[SHIP ERROR]` suchen, z. B.:
 </details>
 
 <details>
+<summary>Die Gesamtleistung wird angezeigt, einzelne Sensoren bleiben nicht verfuegbar</summary>
+
+In der HA-Diagnose zeigt `data.coordinator_data.measurements` die Messwerte.
+Steht dort fuer einen Sensor `null` und fehlt das Feld in `data.fresh_fields`,
+liegt kein aktueller Wert vor. Auch bei `monitoring: available` bleibt dieser
+Sensor dann nicht verfuegbar. Ein Messwert von 0 W oder 0 kWh waere dagegen
+ein gueltiger Wert.
+
+Im [VR940-Mitschnitt im Leerlauf](docs/vr940-extended-capture-2026-07-13-idle.txt)
+beschreibt das Gateway fuer Waermepumpe und Verdichter jeweils 16 elektrische
+Messpunkte (`measurementDescriptionListData`). Es liefert pro Geraeteteil
+nur die jeweilige Gesamtwirkleistung (`acPowerTotal`) in `measurementListData`.
+Fuer Phasenleistungen, Stroeme, Spannungen, Netzfrequenz und Energiezaehler
+fehlen die Werte. Fuer Vorlauf-, Ruecklauf- und Verdichtertemperatur sowie
+den getrennten Stromverbrauch fuer Heizung und Warmwasser fehlen in diesem
+Mitschnitt bereits die Messpunktbeschreibungen.
+
+Eine Neuinstallation erzeugt keine fehlenden Messwerte. Falls das Gateway
+weitere Werte liefert, die in HA fehlen, helfen bei der Analyse eine
+anonymisierte HA-Diagnose und die beiden Listen derselben EEBUS-Entity
+mit Firmwarestand und Betriebszustand (siehe [#214](https://github.com/volschin/eebus-ha-bridge/issues/214)).
+
+Wenn Warmwasser- und Raumtemperatur angezeigt werden, aber nur in groben
+Schritten, siehe [#137](https://github.com/volschin/eebus-ha-bridge/issues/137).
+Dort verfolgen wir die Temperaturaufloesung des VR940 nach Firmware-Updates.
+
+</details>
+
+<details>
 <summary>Keine Messwerte</summary>
 
-- EEBUS-Messwerte kommen ca. alle 60 Sekunden
 - Pruefen ob `binary_sensor.eebus_connected` "on" ist
 - Bridge-Log auf Fehlermeldungen pruefen
 - Ein eingebauter Watchdog erkennt selbststaendig, wenn nach einem SHIP-Reconnect
