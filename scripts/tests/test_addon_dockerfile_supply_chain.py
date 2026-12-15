@@ -9,8 +9,8 @@ COSIGN_REF = (
     "0f06154836d2de34f887a5c273506d52ca43edaa1d9e53e6510fa78a48f69c2d"
 )
 REGCTL_REF = (
-    "ghcr.io/regclient/regctl:v0.11.7@sha256:"
-    "45b57933c2b67bb1e280b4baaa220ef1ab212c81268ab19589fa1e83719c7c82"
+    "ghcr.io/regclient/regctl:v0.12.0@sha256:"
+    "bca3e56b307cc7eaae19b9d804a32254f00a042aaa9eabca9b786ac137494100"
 )
 
 
