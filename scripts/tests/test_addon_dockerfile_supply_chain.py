@@ -5,8 +5,8 @@ import unittest
 
 DOCKERFILE = Path(__file__).parents[2] / "eebus-bridge-addon" / "Dockerfile"
 COSIGN_REF = (
-    "ghcr.io/sigstore/cosign/cosign:v3.1.4@sha256:"
-    "0f06154836d2de34f887a5c273506d52ca43edaa1d9e53e6510fa78a48f69c2d"
+    "ghcr.io/sigstore/cosign/cosign:v3.1.6@sha256:"
+    "7d08ec40d6f6fd9ced81a498c367ee6d4dd90d73218f58a791f78661bdbef769"
 )
 REGCTL_REF = (
     "ghcr.io/regclient/regctl:v0.11.7@sha256:"
