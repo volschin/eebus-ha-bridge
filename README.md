@@ -619,6 +619,10 @@ weitere Werte liefert, die in HA fehlen, helfen bei der Analyse eine
 anonymisierte HA-Diagnose und die beiden Listen derselben EEBUS-Entity
 mit Firmwarestand und Betriebszustand (siehe [#214](https://github.com/volschin/eebus-ha-bridge/issues/214)).
 
+Wenn Warmwasser- und Raumtemperatur angezeigt werden, aber nur in groben
+Schritten, siehe [#137](https://github.com/volschin/eebus-ha-bridge/issues/137).
+Dort verfolgen wir die Temperaturaufloesung des VR940 nach Firmware-Updates.
+
 </details>
 
 <details>
