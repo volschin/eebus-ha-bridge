@@ -12,7 +12,7 @@ ARG BUILD_VERSION
 ARG BUILD_FROM=ghcr.io/home-assistant/base:latest
 
 FROM ghcr.io/sigstore/cosign/cosign:v3.1.6@sha256:7d08ec40d6f6fd9ced81a498c367ee6d4dd90d73218f58a791f78661bdbef769 AS cosign
-FROM ghcr.io/regclient/regctl:v0.11.7@sha256:45b57933c2b67bb1e280b4baaa220ef1ab212c81268ab19589fa1e83719c7c82 AS regctl
+FROM ghcr.io/regclient/regctl:v0.12.0@sha256:bca3e56b307cc7eaae19b9d804a32254f00a042aaa9eabca9b786ac137494100 AS regctl
 
 # hadolint ignore=DL3006
 FROM ${BUILD_FROM} AS verified-bridge
