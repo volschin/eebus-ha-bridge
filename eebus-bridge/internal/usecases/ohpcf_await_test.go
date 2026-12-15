@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/enbility/spine-go/model"
+	"github.com/evcc-io/spine-go/model"
 )
 
 func ptr[T any](v T) *T { return &v }

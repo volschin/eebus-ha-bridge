@@ -69,11 +69,12 @@ Welcher Weg passt, haengt von der HA-Installationsart ab.
 2. Repository-URL einfuegen: `https://github.com/volschin/eebus-ha-bridge` >
    **Add**
 3. Store schliessen und neu oeffnen, **EEBUS Bridge** auswaehlen > **Install**
-4. **Start**, danach im App-Log die SKI der Bridge notieren (wird fuer das
-   Pairing gebraucht)
+4. **Start** waehlen und mit der [Einrichtung](#einrichtung) fortfahren. Die
+   vollstaendige SKI der Bridge steht im [Zeroconf-Browser](#bridge-ski-im-gateway-abgleichen).
 
-Die Integration traegt anschliessend `localhost` und Port `50051` ein. Optionen
-und Fehlersuche: [`eebus-bridge-addon/DOCS.md`](eebus-bridge-addon/DOCS.md).
+Fuer die Integration `localhost` und Port `50051` verwenden, sofern `grpc_port`
+in der App-Konfiguration unveraendert ist. Optionen und Fehlersuche stehen in
+der [App-Dokumentation](eebus-bridge-addon/DOCS.md).
 
 #### Home Assistant Core / Container: Docker
 
@@ -200,9 +201,53 @@ PEM-Inhalte und private Pfade werden dabei nicht ausgegeben.
 4. Sicherheitsmodus waehlen. Fuer eine lokale Loopback-Verbindung ist keine
    weitere Eingabe noetig; fuer Remote-Verbindungen CA-Zertifikat und Token
    eingeben.
-5. Die Integration testet den gesicherten Kanal zur Bridge.
-6. **Geraete-SKI** eingeben (wird in der Bridge-Log beim Discovery angezeigt)
-7. In der **myVaillant-App** das Pairing bestaetigen
+5. Unter **Geraete-SKI** das gefundene **Gateway** aus der Liste auswaehlen.
+   Home Assistant zeigt Name und SKI an, sofern das Gateway seinen Namen meldet.
+   Ist es nicht in der Liste, EEBUS in der Hersteller-App aktivieren und die
+   Auswahl erneut oeffnen. Alternativ die vollstaendige Gateway-SKI manuell
+   eingeben. Bei Vaillant steht sie in **myVAILLANT > Einstellungen >
+   Netzwerkeinstellungen > EEBUS > Gateway-Info** oder auf der ID-Karte des
+   Gateways. Das Feld erwartet die SKI des Gateways, das Home Assistant steuern
+   soll.
+6. In der Hersteller-App der Bridge vertrauen. Bei Vaillant unter
+   **EEBUS > Verfuegbare Geraete** den Bridge-Eintrag oeffnen, die lokale
+   Bridge-SKI wie unten beschrieben abgleichen und **Vertrauen** waehlen.
+
+### Bridge-SKI im Gateway abgleichen
+
+Mit laufender Bridge kann ein Home-Assistant-Administrator die vollstaendige
+lokale SKI direkt in der Oberflaeche nachsehen:
+
+1. **Einstellungen > System > Netzwerk > Zeroconf-Browser** oeffnen.
+2. Unter `_ship._tcp.local.` den Eintrag der Bridge oeffnen. Bei der HA-App
+   gehoert er zur LAN-IP des Home-Assistant-Hosts und zum SHIP-Port (`4712`,
+   sofern `eebus_port` unveraendert ist). Die Standardwerte der Eigenschaften
+   `brand` und `model` sind `Home Assistant` und `eebus-bridge`. Falls sie in
+   der App-Konfiguration angepasst wurden, gelten die dort eingestellten Werte.
+3. Unter **Eigenschaften** den Wert `ski` mit der vollstaendigen SKI des
+   Bridge-Eintrags in myVAILLANT vergleichen. Bei mehreren aehnlichen Eintraegen
+   nur dem Eintrag mit uebereinstimmender vollstaendiger SKI vertrauen.
+
+Bridge- und Integrationslogs zeigen SKIs absichtlich gekuerzt (zum Beispiel
+`…ABCDEF`). Die letzten sechs Zeichen helfen bei der Fehlersuche. Fuer die
+Identitaetspruefung den vollstaendigen Wert aus dem Zeroconf-Browser verwenden.
+Vollstaendige SKIs nur lokal abgleichen und aus Support-Anfragen und Screenshots
+heraushalten. Auch der HA-Diagnosedownload gibt keine vollstaendige SKI aus.
+
+Fuer eine lokale Bridge mit Shell-Zugriff im selben Host-Netzwerk kann ein
+gRPC-Client die Bridge-SKI auch ueber `DeviceService.GetServerInfo` oder bei
+aelteren Versionen ueber `DeviceService.GetStatus` aus dem Feld `local_ski`
+lesen. Den folgenden `grpcurl`-Aufruf im Repository-Hauptverzeichnis ausfuehren:
+
+```bash
+grpcurl -plaintext -import-path eebus-bridge/proto \
+  -proto eebus/v1/device_service.proto \
+  127.0.0.1:50051 eebus.v1.DeviceService/GetServerInfo
+```
+
+In der JSON-Ausgabe heisst das Feld `localSki`. Die Protobuf-Datei macht den
+Aufruf auch ohne gRPC-Reflection moeglich. Bei der HA-App bleibt gRPC auf
+Loopback. Fuer den Zeroconf-Browser ist keine gRPC-Portfreigabe erforderlich.
 
 ### Rekonfiguration
 
@@ -215,9 +260,9 @@ Bridge-Adresse, Sicherheitsmodus, CA-Zertifikat oder Token aendern:
 
 ## Daten-Aktualisierung
 
-Die Integration nutzt **gRPC Streaming** (Server-Sent Events) fuer Echtzeit-Updates. Bei Stream-Abbruch wechselt sie automatisch auf **Polling** (5-Minuten-Intervall) und verbindet den Stream im Hintergrund neu.
+Die Integration nutzt **gRPC Streaming** fuer Echtzeit-Updates. Bei Stream-Abbruch wechselt sie automatisch auf **Polling** (5-Minuten-Intervall) und verbindet den Stream im Hintergrund neu.
 
-- **Leistungsmessung:** Event-basiert (ca. alle 60s vom Inverter)
+- **Leistungsmessung:** Bei neuen Werten vom Gateway. Beim VR940 wurde ein Abstand von etwa einer Minute beobachtet.
 - **LPC-Limits:** Event-basiert (bei Aenderung)
 - **Warmwasser-Solltemperatur:** Event-basiert (bei Aenderung)
 - **Warmwasser-Boost/Betriebsart:** Event-basiert (bei Aenderung)
@@ -231,7 +276,7 @@ Die Integration nutzt **gRPC Streaming** (Server-Sent Events) fuer Echtzeit-Upda
 |--------|-----|-------------|
 | `sensor.eebus_power_consumption` | sensor | Aktuelle elektr. Leistung (W) |
 | `sensor.eebus_consumption_limit` | sensor | Aktuell gesetztes LPC-Limit (W), readonly |
-| `binary_sensor.eebus_heat_pump_active` | binary_sensor | Verdichter laeuft, abgeleitet aus Leistungsaufnahme > 100 W |
+| `binary_sensor.eebus_heat_pump_active` | binary_sensor | Aktivitaet der Waermepumpe, abgeleitet aus Leistungsaufnahme > 100 W |
 
 ### Steuerung
 
@@ -243,7 +288,7 @@ Die Integration nutzt **gRPC Streaming** (Server-Sent Events) fuer Echtzeit-Upda
 | `climate.eebus_room_heating` | climate | Raumheizung mit Ist-/Solltemperatur und `auto`/`on`/`off`; Grenzen und Optionen kommen vom Geraet |
 | `switch.eebus_lpc_active` | switch | Limit aktivieren/deaktivieren |
 | `switch.eebus_dhw_boost` | switch | Warmwasser-Einmalladung aktivieren/deaktivieren |
-| `select.eebus_compressor_flexibility` | select | OHPCF-Verdichter-Flexibilitaet: `on`/`paused`/`off`, nur vorhanden wenn WP ein Angebot meldet |
+| `select.eebus_compressor_flexibility` | select | [Optionalen Verdichterlauf steuern](#verdichter-flexibilität-ohpcf) |
 
 ### Diagnose
 
@@ -252,6 +297,7 @@ Die Integration nutzt **gRPC Streaming** (Server-Sent Events) fuer Echtzeit-Upda
 | `binary_sensor.eebus_connected` | binary_sensor | EEBUS-Verbindungsstatus |
 | `binary_sensor.eebus_heartbeat_ok` | binary_sensor | Heartbeat-Problem: `on` bedeutet fehlender Heartbeat, `off` bedeutet gesund; standardmaessig deaktiviert |
 | `sensor.eebus_device_operating_state` | sensor | EEBUS-Geraete-Betriebszustand, z. B. `normalOperation` |
+| `sensor.eebus_compressor_flexibility_status` | sensor | [Status des optionalen Verdichterlaufs](#verdichter-flexibilität-ohpcf) |
 | `sensor.eebus_compressor_flexibility_power_estimate` | sensor | OHPCF geschaetzte Leistung des Angebots (W), standardmaessig deaktiviert |
 | `sensor.eebus_compressor_flexibility_power_max` | sensor | OHPCF maximale Leistung des Angebots (W), standardmaessig deaktiviert |
 
@@ -265,6 +311,50 @@ bestaetigen, bevor die Wiederherstellung erfolgreich ist. Die bestehende
 Backoff- und Neustartbegrenzung bleibt aktiv; SHIP-Identitaet und Konfiguration
 werden nicht neu erzeugt. Geraete ohne LPC-Heartbeat behalten die bisherige
 Monitoring-Pruefung.
+
+### Verdichter-Flexibilität (OHPCF)
+
+Über EEBUS kann die Wärmepumpe einen **optionalen Verdichterlauf** anbieten.
+Home Assistant kann dieses Angebot zum Beispiel bei PV-Überschuss nutzen, um
+Wärme auf Vorrat zu erzeugen. Die Wärmepumpe entscheidet, wann sie ein Angebot
+macht und welche Eingriffe sie erlaubt. Der normale Heiz- und Warmwasserbetrieb
+läuft weiterhin nach den Einstellungen der Wärmepumpe.
+
+Der Sensor **Verdichter-Flexibilität Status** zeigt, was mit diesem Angebot
+passiert. Die Werte in Klammern sind die Zustände für Automatisierungen.
+
+| Anzeige in Home Assistant | Bedeutung |
+|---------------------------|-----------|
+| Verfügbar (`available`) | Die Wärmepumpe bietet einen optionalen Lauf an. Er ist noch nicht eingeplant. |
+| Geplant (`scheduled`) | Der optionale Lauf ist eingeplant und hat noch nicht begonnen. |
+| Läuft (`running`) | Der optionale Lauf ist aktiv. |
+| Pausiert (`paused`) | Der optionale Lauf ist unterbrochen und kann fortgesetzt werden. |
+| Abgeschlossen (`completed`) | Der optionale Lauf ist regulär beendet. |
+| Gestoppt (`stopped`) | Der optionale Lauf wurde abgebrochen. |
+
+Die Auswahl **Verdichter-Flexibilität** steuert diesen Lauf. **Ein** (`on`)
+plant ein verfügbares Angebot ein oder setzt einen pausierten Lauf fort.
+**Pausiert** (`paused`) unterbricht einen laufenden Prozess, wenn die
+Wärmepumpe eine Pause erlaubt. **Aus** (`off`) bricht einen geplanten,
+laufenden oder pausierten Prozess ab, wenn die Wärmepumpe das erlaubt.
+Die Auswahl zeigt die aktuelle Einstellung und die im jeweiligen Zustand
+erlaubten Aktionen. Bei **Geplant** und **Läuft** zeigt sie **Ein**.
+Bei **Verfügbar**, **Abgeschlossen** und **Gestoppt** zeigt sie **Aus**.
+Die Steuerung setzt voraus, dass das Gerät OHPCF unterstützt und aktuelle
+OHPCF-Daten liefert.
+
+Steht der Status beispielsweise auf **Verfügbar** und die Auswahl auf **Aus**,
+wartet das Angebot auf eine Einplanung. Der Verdichter kann zu diesem
+Zeitpunkt bereits für die normale Raumheizung laufen.
+`binary_sensor.eebus_heat_pump_active` zeigt die aus der elektrischen
+Leistungsaufnahme abgeleitete Aktivität der Wärmepumpe an.
+
+Die beiden Diagnosesensoren **Geschätzte Leistung** und **Maximale Leistung**
+zeigen die von der Wärmepumpe gemeldeten Leistungswerte des optionalen Laufs in
+Watt. Beide sind standardmäßig deaktiviert und können in Home Assistant bei
+den Entitäten des Geräts aktiviert werden. Einen Wert zeigen sie, sobald die
+Wärmepumpe die jeweilige Leistungsangabe meldet. Den tatsächlichen Verbrauch
+siehst du in der Leistungsmessung. Eine Leistungsgrenze setzt du über LPC.
 
 ## Unterstuetzte Geraete
 
@@ -301,9 +391,10 @@ harte Leistungs-Obergrenze in Watt (`number.eebus_lpc_limit` + `switch.eebus_lpc
 Der Wert ist frei variabel, nicht nur die §14a-Stufe von 4,2 kW.
 
 > **Wichtig:** LPC ist eine *Decke*, kein *Boden*. Es begrenzt, was die
-> Waermepumpe maximal ziehen darf -- es **zwingt sie nicht** zum Verbrauch. Um
-> die WP aktiv zum Laden des Speichers bei Ueberschuss zu bewegen, brauchst du
-> den zweiten Hebel.
+> Waermepumpe maximal ziehen darf -- es **zwingt sie nicht** zum Verbrauch.
+> Bei Ueberschuss kann die Waermepumpe auf das unten beschriebene Netzsignal
+> reagieren. Wenn sie einen [optionalen Verdichterlauf](#verdichter-flexibilität-ohpcf)
+> anbietet, kann Home Assistant diesen auch direkt einplanen.
 
 **2. Kooperatives Netzsignal (MGCP-Grid-Provider, experimentell)** -- Die Bridge
 meldet der Waermepumpe die Bilanz am Hausanschluss (negativ = Einspeisung =
@@ -437,7 +528,9 @@ automation:
 ## Bekannte Einschraenkungen
 
 - **HVAC-Steuerung:** Raumheizung wird als `climate.eebus_room_heating` exponiert (Ist-/Solltemperatur, Modi `auto`/`on`/`off`). Kuehlung, Zeitprogramme und ein belastbarer Heizaktivitaetsstatus (`hvac_action`) werden vom VR940 nicht angeboten.
-- **Kein Auto-Discovery in HA:** Die Bridge-Adresse muss manuell eingegeben werden. Die EEBUS-Discovery (mDNS) findet Waermepumpen, aber die Bridge selbst wird nicht von HA entdeckt.
+- **Bridge-Adresse:** Bei der HA-App `localhost` manuell eintragen. Der
+  Zeroconf-Browser zeigt die SHIP-Adresse, waehrend die Integration gRPC auf
+  Loopback verwendet.
 - **Re-Pairing bei Zertifikatsverlust:** Wird das Bridge-Zertifikat geloescht, aendert sich der SKI. Erneutes Pairing in der myVaillant-App noetig.
 - **Heartbeat bei Bridge-Ausfall:** Die Waermepumpe erkennt den Heartbeat-Timeout (max 2 min) und faellt auf den Failsafe-Wert zurueck.
 
@@ -446,10 +539,14 @@ automation:
 <details>
 <summary>Bridge nicht erreichbar</summary>
 
-1. Bridge-Container laeuft? `docker ps | grep eebus-bridge`
-2. Port 50051 erreichbar? `grpcurl -plaintext localhost:50051 list`
-3. Bridge-Log pruefen: `docker logs eebus-bridge`
-4. Bei Startfehlern nach `parsing config file` suchen. `config.yaml` akzeptiert
+1. Bei HA OS unter **Einstellungen > Apps > EEBUS Bridge** pruefen, ob die App
+   laeuft. Das Startprotokoll steht unter **Log**. Im Config Flow `localhost`,
+   den konfigurierten `grpc_port` und **Loopback (Klartext)** waehlen.
+2. Bei Docker den Containerstatus und das Bridge-Log mit `docker ps` und
+   `docker logs eebus-bridge` pruefen. Fuer eine lokale Loopback-Bridge kann
+   der [gRPC-Aufruf oben](#bridge-ski-im-gateway-abgleichen) die Erreichbarkeit
+   pruefen.
+3. Bei Startfehlern nach `parsing config file` suchen. `config.yaml` akzeptiert
    nur bekannte Schluessel; Tippfehler muessen korrigiert oder entfernt werden.
 
 </details>
@@ -457,8 +554,12 @@ automation:
 <details>
 <summary>Pairing schlaegt fehl</summary>
 
-1. SKI in der Bridge-Log pruefen (wird beim Start ausgegeben)
-2. In der myVaillant-App unter Netzwerk > EEBUS den Bridge-SKI bestaetigen
+1. Pruefen, ob unter **Geraete-SKI** in Home Assistant das richtige Gateway
+   ausgewaehlt ist. Bei Vaillant hilft der Vergleich mit **EEBUS > Gateway-Info**.
+2. In myVAILLANT den [Bridge-Eintrag per SKI abgleichen](#bridge-ski-im-gateway-abgleichen)
+   und ihm vertrauen. Fehlt der Bridge-Eintrag im Zeroconf-Browser, pruefen,
+   ob die App laeuft und die LAN-Schnittstelle unter **Einstellungen > System >
+   Netzwerk** fuer die Erkennung verwendet wird.
 3. Sicherstellen, dass beide Geraete im selben Netzwerk sind
 4. Vaillant-Gateways erlauben nur **eine** EEBUS-Verbindung -- pruefen, dass kein
    anderer Energiemanager (z. B. sensoNET-Cloud) den Slot belegt
@@ -496,9 +597,37 @@ Anschliessend im Bridge-Log nach `[SHIP DEBUG]`/`[SHIP ERROR]` suchen, z. B.:
 </details>
 
 <details>
+<summary>Die Gesamtleistung wird angezeigt, einzelne Sensoren bleiben nicht verfuegbar</summary>
+
+In der HA-Diagnose zeigt `data.coordinator_data.measurements` die Messwerte.
+Steht dort fuer einen Sensor `null` und fehlt das Feld in `data.fresh_fields`,
+liegt kein aktueller Wert vor. Auch bei `monitoring: available` bleibt dieser
+Sensor dann nicht verfuegbar. Ein Messwert von 0 W oder 0 kWh waere dagegen
+ein gueltiger Wert.
+
+Im [VR940-Mitschnitt im Leerlauf](docs/vr940-extended-capture-2026-07-13-idle.txt)
+beschreibt das Gateway fuer Waermepumpe und Verdichter jeweils 16 elektrische
+Messpunkte (`measurementDescriptionListData`). Es liefert pro Geraeteteil
+nur die jeweilige Gesamtwirkleistung (`acPowerTotal`) in `measurementListData`.
+Fuer Phasenleistungen, Stroeme, Spannungen, Netzfrequenz und Energiezaehler
+fehlen die Werte. Fuer Vorlauf-, Ruecklauf- und Verdichtertemperatur sowie
+den getrennten Stromverbrauch fuer Heizung und Warmwasser fehlen in diesem
+Mitschnitt bereits die Messpunktbeschreibungen.
+
+Eine Neuinstallation erzeugt keine fehlenden Messwerte. Falls das Gateway
+weitere Werte liefert, die in HA fehlen, helfen bei der Analyse eine
+anonymisierte HA-Diagnose und die beiden Listen derselben EEBUS-Entity
+mit Firmwarestand und Betriebszustand (siehe [#214](https://github.com/volschin/eebus-ha-bridge/issues/214)).
+
+Wenn Warmwasser- und Raumtemperatur angezeigt werden, aber nur in groben
+Schritten, siehe [#137](https://github.com/volschin/eebus-ha-bridge/issues/137).
+Dort verfolgen wir die Temperaturaufloesung des VR940 nach Firmware-Updates.
+
+</details>
+
+<details>
 <summary>Keine Messwerte</summary>
 
-- EEBUS-Messwerte kommen ca. alle 60 Sekunden
 - Pruefen ob `binary_sensor.eebus_connected` "on" ist
 - Bridge-Log auf Fehlermeldungen pruefen
 - Ein eingebauter Watchdog erkennt selbststaendig, wenn nach einem SHIP-Reconnect

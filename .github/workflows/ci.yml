@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: Booyaka101/hass-breakage-radar@2a1e931365a51af65885a58477595ae40b7611d0 # v1.23.1
+      - uses: Booyaka101/hass-breakage-radar@12bfe72fa326b11cd65a1487732730f3c599927e # v1.29.4
         with:
           fail-on: target
           target-version: "2027.5"
@@ -133,7 +133,7 @@ jobs:
         uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0 # renovate: datasource=github-releases depName=golangci/golangci-lint-action
         with:
           working-directory: eebus-bridge
-          version: v2.15.0
+          version: v2.16.0
       - run: go test -v -race ./...
       - name: Test Go patch coverage checker
         run: python3 -m unittest discover -s ../scripts/tests -p 'test_check_go_patch_coverage.py' -v
@@ -188,7 +188,7 @@ jobs:
         # matches — a bare `@v1.6.0` in the run body would rot unnoticed.
         env:
           # renovate: datasource=go depName=golang.org/x/vuln
-          GOVULNCHECK_VERSION: v1.9.0
+          GOVULNCHECK_VERSION: v1.10.0
         run: |
           go install "golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION}"
           govulncheck ./...
@@ -367,7 +367,7 @@ jobs:
         with:
           # grpcio's minimum supported pin has wheels for 3.14; using 3.15
           # builds it from source. The Python job covers both HA runtimes.
-          python-version: "3.14"
+          python-version: "3.15"
       - name: Install contract-test dependencies
         run: pip install pytest pytest-asyncio "homeassistant>=2026.11.0" voluptuous "grpcio==1.83.1" "protobuf>=7.35.1"
       - name: Run Go/Python contract harness

@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	shipcert "github.com/enbility/ship-go/cert"
-	"github.com/enbility/spine-go/model"
+	shipcert "github.com/evcc-io/ship-go/cert"
+	"github.com/evcc-io/spine-go/model"
 	"github.com/volschin/eebus-bridge/internal/config"
 	"github.com/volschin/eebus-bridge/internal/eebus"
 )

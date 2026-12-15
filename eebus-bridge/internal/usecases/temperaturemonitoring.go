@@ -4,12 +4,12 @@ import (
 	"errors"
 	"log"
 
-	eebusapi "github.com/enbility/eebus-go/api"
-	mamdt "github.com/enbility/eebus-go/usecases/ma/mdt"
-	mamot "github.com/enbility/eebus-go/usecases/ma/mot"
-	mamrt "github.com/enbility/eebus-go/usecases/ma/mrt"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
+	eebusapi "github.com/evcc-io/eebus-go/api"
+	mamdt "github.com/evcc-io/eebus-go/usecases/ma/mdt"
+	mamot "github.com/evcc-io/eebus-go/usecases/ma/mot"
+	mamrt "github.com/evcc-io/eebus-go/usecases/ma/mrt"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
 	"github.com/volschin/eebus-bridge/internal/eebus"
 )
 

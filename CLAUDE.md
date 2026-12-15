@@ -5,7 +5,7 @@ daemon:
 
 ```text
 Home Assistant custom_components/eebus (Python) -> gRPC -> eebus-bridge (Go)
--> enbility/eebus-go SHIP/SPINE -> heat-pump gateway
+-> evcc-io/eebus-go SHIP/SPINE -> heat-pump gateway
 ```
 
 The Python side is a gRPC client and contains no EEBUS protocol logic. SHIP mDNS
@@ -71,9 +71,10 @@ make proto
   `/data`; changing or deleting them forces re-pairing.
 - Vaillant gateways accept only one active SHIP connection. Before diagnosing an
   endless trust loop, rule out another energy manager and inspect `ship_log`.
-- The `volschin/eebus-go` replacement carries required room-heating/DHW patches.
-  Renovate is intentionally disabled for it; do not replace it with upstream or
-  change its digest without checking `eebus-bridge/UPSTREAM_PATCHES.md`.
+- Track `evcc-io/eebus-go` branch `rollup` and its SHIP/SPINE modules. The
+  `volschin/eebus-go` replacement carries the remaining bridge patches.
+  Update the base and replacement together after checking
+  `eebus-bridge/UPSTREAM_PATCHES.md`. Renovate skips both eebus-go pins.
 - Consumer/provider ownership and migration rules are documented in the current
   specs under `docs/`; do not reintroduce deleted RF/SPEC2/SPEC3 tracking as open
   work. `docs/refactoring-optimization-spec-v4.md` is the structural baseline.

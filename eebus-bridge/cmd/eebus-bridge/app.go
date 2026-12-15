@@ -12,8 +12,8 @@ import (
 	"sync"
 	"time"
 
-	eebusapi "github.com/enbility/eebus-go/api"
-	spineapi "github.com/enbility/spine-go/api"
+	eebusapi "github.com/evcc-io/eebus-go/api"
+	spineapi "github.com/evcc-io/spine-go/api"
 	pb "github.com/volschin/eebus-bridge/gen/proto/eebus/v1"
 	"github.com/volschin/eebus-bridge/internal/certs"
 	"github.com/volschin/eebus-bridge/internal/config"

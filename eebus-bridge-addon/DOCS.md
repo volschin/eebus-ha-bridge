@@ -36,8 +36,26 @@ from anywhere but the machine itself.
 - **Host:** `localhost`
 - **Port:** `50051` (or whatever `grpc_port` is set to)
 
-The add-on log prints the bridge's own SKI at startup — that is the value the
-heat pump's app asks for when pairing.
+- **Security mode:** **Loopback (plaintext)**
+- **Device SKI:** Select the discovered heat-pump gateway. If you enter the SKI
+  manually, use the gateway's full SKI. In myVAILLANT, it is listed under
+  **Settings → Network settings → EEBUS → Gateway info**.
+
+## Verify the bridge in myVAILLANT
+
+1. With the add-on running, open **Settings → System → Network → Zeroconf
+   Browser** in Home Assistant as an administrator.
+2. Open the bridge's `_ship._tcp.local.` entry. Match the Home Assistant
+   host's LAN IP and the configured SHIP port (`eebus_port`, `4712` by default).
+   The default `brand` and `model` properties are `Home Assistant` and
+   `eebus-bridge`. Read the full bridge SKI from the `ski` property.
+3. In **myVAILLANT → Settings → Network settings → EEBUS**, enable EEBUS and
+   open the bridge under **Available devices**. Compare its full SKI with the
+   Zeroconf value before choosing **Trust**.
+
+Logs intentionally show only a shortened SKI, and Home Assistant diagnostics
+omit full SKIs. Compare full SKIs locally and keep them out of support posts
+and screenshots. Keep the add-on's gRPC port on loopback.
 
 ## Options
 
@@ -65,7 +83,7 @@ paired again.
 
 ## Troubleshooting
 
-The add-on log is under **Settings → Add-ons → EEBUS Bridge → Log**.
+The add-on log is under **Settings → Apps → EEBUS Bridge → Log**.
 
 **No devices discovered.** Check that the heat pump and the HA host are on the
 same subnet and VLAN, and that nothing blocks `4712/tcp` or mDNS between them.

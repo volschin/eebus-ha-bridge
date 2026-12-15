@@ -7,7 +7,7 @@ import (
 	"log"
 	"regexp"
 
-	eebusapi "github.com/enbility/eebus-go/api"
+	eebusapi "github.com/evcc-io/eebus-go/api"
 	"github.com/volschin/eebus-bridge/internal/usecases"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"

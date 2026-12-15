@@ -669,10 +669,10 @@ beobachtet werden.
 **Problem**
 
 DHW- und Room-Heating-SystemFunction teilen HVAC-Subscription, Binding,
-Metadatenrefresh, Mode-Auflösung und Write-Flow. Gleichzeitig verwendet die
-Bridge einen gepinnten `eebus-go`-Fork für noch nicht upstream verfügbare
-Temperature-Monitoring-Use-Cases. Beides ist beherrscht, verursacht aber
-laufende Wartungskosten.
+Metadatenrefresh, Mode-Auflösung und Write-Flow. Die Temperaturüberwachung kommt aus
+`evcc-io/eebus-go`. Die Bridge benötigt weiterhin die im
+[Patch-Inventar](../eebus-bridge/UPSTREAM_PATCHES.md) beschriebenen
+Ergänzungen für Heizungs- und Warmwasserschreibzugriffe.
 
 **Ziel**
 
@@ -705,7 +705,7 @@ sobald alle benötigten Upstream-Patches verfügbar sind.
   identisch.
 - Die gemeinsame Schicht enthält keine Vaillant-Modellabfragen.
 - Nach Verfügbarkeit aller Upstream-Patches lässt sich `replace
-  github.com/enbility/eebus-go` ohne manuelle Patchsuche entfernen.
+  github.com/evcc-io/eebus-go` ohne manuelle Patchsuche entfernen.
 
 ## 6. Abhängigkeiten und Umsetzungsreihenfolge
 
