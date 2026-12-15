@@ -5,10 +5,10 @@ import (
 	"log"
 	"time"
 
-	eebusapi "github.com/enbility/eebus-go/api"
-	ucapi "github.com/enbility/eebus-go/usecases/api"
-	eglpc "github.com/enbility/eebus-go/usecases/eg/lpc"
-	spineapi "github.com/enbility/spine-go/api"
+	eebusapi "github.com/evcc-io/eebus-go/api"
+	ucapi "github.com/evcc-io/eebus-go/usecases/api"
+	eglpc "github.com/evcc-io/eebus-go/usecases/eg/lpc"
+	spineapi "github.com/evcc-io/spine-go/api"
 	"github.com/volschin/eebus-bridge/internal/eebus"
 )
 

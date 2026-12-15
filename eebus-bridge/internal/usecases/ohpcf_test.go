@@ -4,12 +4,12 @@ import (
 	"testing"
 	"time"
 
-	eebusapi "github.com/enbility/eebus-go/api"
-	eebusservice "github.com/enbility/eebus-go/service"
-	cemohpcf "github.com/enbility/eebus-go/usecases/cem/ohpcf"
-	shipapi "github.com/enbility/ship-go/api"
-	shipcert "github.com/enbility/ship-go/cert"
-	"github.com/enbility/spine-go/model"
+	eebusapi "github.com/evcc-io/eebus-go/api"
+	eebusservice "github.com/evcc-io/eebus-go/service"
+	cemohpcf "github.com/evcc-io/eebus-go/usecases/cem/ohpcf"
+	shipapi "github.com/evcc-io/ship-go/api"
+	shipcert "github.com/evcc-io/ship-go/cert"
+	"github.com/evcc-io/spine-go/model"
 	"github.com/volschin/eebus-bridge/internal/eebus"
 	"github.com/volschin/eebus-bridge/internal/usecases"
 )

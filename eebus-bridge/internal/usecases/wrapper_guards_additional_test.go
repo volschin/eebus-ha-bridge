@@ -5,10 +5,10 @@ import (
 	"testing"
 	"time"
 
-	eebusapi "github.com/enbility/eebus-go/api"
-	ucapi "github.com/enbility/eebus-go/usecases/api"
-	cemohpcf "github.com/enbility/eebus-go/usecases/cem/ohpcf"
-	eglpc "github.com/enbility/eebus-go/usecases/eg/lpc"
+	eebusapi "github.com/evcc-io/eebus-go/api"
+	ucapi "github.com/evcc-io/eebus-go/usecases/api"
+	cemohpcf "github.com/evcc-io/eebus-go/usecases/cem/ohpcf"
+	eglpc "github.com/evcc-io/eebus-go/usecases/eg/lpc"
 	"github.com/volschin/eebus-bridge/internal/eebus"
 )
 

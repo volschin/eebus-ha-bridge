@@ -6,12 +6,12 @@ import (
 	"testing"
 	"time"
 
-	eebusapi "github.com/enbility/eebus-go/api"
-	ucapi "github.com/enbility/eebus-go/usecases/api"
-	mamrhsf "github.com/enbility/eebus-go/usecases/ma/mrhsf"
-	ucmocks "github.com/enbility/eebus-go/usecases/mocks"
-	spineapi "github.com/enbility/spine-go/api"
-	spinemocks "github.com/enbility/spine-go/mocks"
+	eebusapi "github.com/evcc-io/eebus-go/api"
+	ucapi "github.com/evcc-io/eebus-go/usecases/api"
+	mamrhsf "github.com/evcc-io/eebus-go/usecases/ma/mrhsf"
+	ucmocks "github.com/evcc-io/eebus-go/usecases/mocks"
+	spineapi "github.com/evcc-io/spine-go/api"
+	spinemocks "github.com/evcc-io/spine-go/mocks"
 	"github.com/volschin/eebus-bridge/internal/eebus"
 )
 

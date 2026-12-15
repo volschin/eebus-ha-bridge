@@ -5,11 +5,11 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/enbility/eebus-go/api"
-	eebusservice "github.com/enbility/eebus-go/service"
-	shipapi "github.com/enbility/ship-go/api"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
+	"github.com/evcc-io/eebus-go/api"
+	eebusservice "github.com/evcc-io/eebus-go/service"
+	shipapi "github.com/evcc-io/ship-go/api"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
 	"github.com/volschin/eebus-bridge/internal/config"
 )
 

@@ -6,11 +6,11 @@ import (
 	"strings"
 	"testing"
 
-	eebusapi "github.com/enbility/eebus-go/api"
-	ucmocks "github.com/enbility/eebus-go/usecases/mocks"
-	spineapi "github.com/enbility/spine-go/api"
-	spinemocks "github.com/enbility/spine-go/mocks"
-	"github.com/enbility/spine-go/model"
+	eebusapi "github.com/evcc-io/eebus-go/api"
+	ucmocks "github.com/evcc-io/eebus-go/usecases/mocks"
+	spineapi "github.com/evcc-io/spine-go/api"
+	spinemocks "github.com/evcc-io/spine-go/mocks"
+	"github.com/evcc-io/spine-go/model"
 	"github.com/stretchr/testify/mock"
 )
 
@@ -106,6 +106,7 @@ func TestUpstreamDHWBoostWriterMapsSendFailuresWithoutFallback(t *testing.T) {
 		want error
 	}{
 		{name: "not writable", err: eebusapi.ErrNotSupported, want: ErrDHWSysFnNotWritable},
+		{name: "write operation unavailable", err: eebusapi.ErrOperationOnFunctionNotSupported, want: ErrDHWSysFnNotWritable},
 		{name: "cache unavailable", err: eebusapi.ErrDataNotAvailable, want: ErrDHWSysFnDataUnavailable},
 		{name: "transport error", err: sendErr, want: sendErr},
 	} {

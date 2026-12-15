@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/mocks"
-	"github.com/enbility/spine-go/model"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/mocks"
+	"github.com/evcc-io/spine-go/model"
 	"github.com/stretchr/testify/require"
 	pb "github.com/volschin/eebus-bridge/gen/proto/eebus/v1"
 	"github.com/volschin/eebus-bridge/internal/eebus"

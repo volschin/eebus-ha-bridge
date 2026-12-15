@@ -5,12 +5,12 @@ import (
 	"errors"
 	"testing"
 
-	eebusapi "github.com/enbility/eebus-go/api"
-	cacrhsf "github.com/enbility/eebus-go/usecases/ca/crhsf"
-	ucmocks "github.com/enbility/eebus-go/usecases/mocks"
-	spineapi "github.com/enbility/spine-go/api"
-	spinemocks "github.com/enbility/spine-go/mocks"
-	"github.com/enbility/spine-go/model"
+	eebusapi "github.com/evcc-io/eebus-go/api"
+	cacrhsf "github.com/evcc-io/eebus-go/usecases/ca/crhsf"
+	ucmocks "github.com/evcc-io/eebus-go/usecases/mocks"
+	spineapi "github.com/evcc-io/spine-go/api"
+	spinemocks "github.com/evcc-io/spine-go/mocks"
+	"github.com/evcc-io/spine-go/model"
 	"github.com/volschin/eebus-bridge/internal/eebus"
 )
 

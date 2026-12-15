@@ -5,8 +5,8 @@ import (
 	"errors"
 	"fmt"
 
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	pb "github.com/volschin/eebus-bridge/gen/proto/eebus/v1"

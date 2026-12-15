@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	eebusapi "github.com/enbility/eebus-go/api"
-	eglpc "github.com/enbility/eebus-go/usecases/eg/lpc"
+	eebusapi "github.com/evcc-io/eebus-go/api"
+	eglpc "github.com/evcc-io/eebus-go/usecases/eg/lpc"
 )
 
 // The modules slice is constructed before per-module setup() runs, so a

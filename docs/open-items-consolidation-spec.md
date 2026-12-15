@@ -1,6 +1,6 @@
 # Offene Punkte — konsolidierte Spezifikation
 
-**Datum:** 2026-07-22
+**Stand:** 2026-12-13
 **Status:** Aktiv — Sammelspec für Restarbeiten
 **Basis:** `docs/refactoring-optimization-spec-v4.md`,
 `docs/dhw-cdsf-upstream-migration-spec.md`,
@@ -39,38 +39,48 @@ Nicht mehr offen und deshalb hier nicht gelistet:
 
 ### Gruppe A — Upstream und Fork-Abbau (blockierend für alle drei Specs)
 
-Alle Punkte dieser Gruppe hängen an derselben Ursache: die Bridge pinnt
-`volschin/eebus-go@3c6795b4d157` mit 15 Patchzeilen (9 enbility-PRs, 6 eigene
-Härtungen). Solange der `replace`-Eintrag existiert, sind DHW-Phase 5,
-RH-Phase 6 und SPEC4-11 nicht abschließbar, und Renovate bleibt für das Paket
-deaktiviert.
+Die Bridge folgt `evcc-io/eebus-go` auf dem Branch `rollup`. Die geprüfte
+Basis und der wirksame Ersatz aus `volschin/eebus-go:bridge-integration`
+stehen in [go.mod](../eebus-bridge/go.mod). Das
+[Patch-Inventar](../eebus-bridge/UPSTREAM_PATCHES.md) beschreibt die
+verbleibenden Unterschiede. Renovate überspringt beide eebus-go-Einträge,
+damit Basis und Ersatz gemeinsam geprüft werden.
 
-**OPEN-A1 — enbility-PRs #232, #233, #239–#242, #246, #247, #249 upstream
-mergen lassen.**
-Quelle: `UPSTREAM_PATCHES.md`, DHW §9 Phase 5.1, RH §8 Phase 6.1.
-Diese Zeilen sind unveränderte Cherry-Picks; der Merge liegt nicht in unserer
-Hand, der Status muss aber verfolgt werden.
-Exit: jede gemergte PR-Zeile ist aus `UPSTREAM_PATCHES.md` entfernt und der Pin
-auf die neue `enbility/dev`-Basis gehoben.
+**OPEN-A1 — Warmwasser-Solltemperatur (CDT) mit evcc abgleichen.**
 
-**OPEN-A2 — Eigene Härtungspatches `volschin/eebus-go#1–#6` upstream
-einreichen.**
-Inhalte: fail-closed List-Merges, strukturierte CDSF-`WriteCapabilities` mit
-Post-Acceptance-Refresh, unabhängige Capability-Auflösung für optionale
-CDSF-Szenarien, fail-closed MRHSF-Auflösung bei mehreren Heating-System-
-Functions, presence-sichere CRHT-Setpoint-States mit Shared-ID-Deduplizierung,
-mode-unabhängige CRHT-Writes.
-Diese decken sich mit den DHW-§13-Kandidaten 1, 3, 4 und 5.
-Exit: je Patch entweder upstream gemergt oder als bewusst dauerhafter
-Fork-Anteil dokumentiert.
+evcc liefert acht der neun bisherigen Funktionsbeiträge.
+[evcc #185](https://github.com/evcc-io/eebus-go/pull/185) ergänzt CDT.
+Unser [evcc #207](https://github.com/evcc-io/eebus-go/pull/207) ergänzt
+die gemeinsamen Schreibprüfungen für Heizung, Kühlung und Warmwasser.
+Beide PRs wurden zusammen getestet. Sie ersetzen den geschlossenen
+[Enbility-PR #249](https://github.com/enbility/eebus-go/pull/249).
+
+Vor dem Entfernen unseres CDT-Beitrags müssen eindeutige Zuordnung,
+vollständige Grenzen, Erhalt anderer Listeneinträge und erneutes Lesen nach
+Bestätigung auf der gewählten evcc-Basis geprüft sein. Zwei Unterschiede
+bleiben relevant. Für Automatikbetrieb schreibt evcc über die Sollwert-ID
+([#81](https://github.com/evcc-io/eebus-go/issues/81)). Das Runden auf
+die Schrittweite überlässt evcc dem Gerät
+([#79](https://github.com/evcc-io/eebus-go/issues/79)), während unser
+CDT-Client abweichende Werte vor dem Schreiben ablehnt.
+
+**OPEN-A2 — Verbleibende Unterschiede mit evcc abgleichen.**
+
+Die eindeutige MRHSF-Auswahl liefert evcc bereits. Noch zu prüfen sind
+die Absicherung vollständiger Listen, CDSF-Schreibrechte je Szenario,
+eindeutige Modus-IDs, das erneute Lesen nach Bestätigung, vollständige
+CRHT-Sollwerte und modusunabhängige Schreibzugriffe. Auch die Ereignisfilter,
+fehlende Wattangaben und die SPINE-Version gehören zum Abgleich. Ein Patch
+entfällt, sobald evcc das Verhalten nachweislich abdeckt.
 
 **OPEN-A3 — `replace`-Direktive und Patch-Inventar entfernen.**
-Quelle: DHW Phase 5.4, RH Phase 6.4, SPEC4-11.
-Vorbedingung: OPEN-A1 und OPEN-A2 leer.
-Exit: `go list -m github.com/enbility/eebus-go` löst direkt auf Upstream auf;
-`UPSTREAM_PATCHES.md` ist leer oder gelöscht; Renovate für das Paket wieder
-aktiviert (`renovate.json`); voller Testlauf plus Hardwarematrix gegen den
-exakten Upstream-Commit; Patch-Release mit Multi-Arch-Image verifiziert.
+
+Nach Abschluss von OPEN-A1 und OPEN-A2 muss
+`go list -m github.com/evcc-io/eebus-go` direkt die getestete evcc-Version
+auflösen. Dann entfallen das Patch-Inventar und die Ausnahme in
+`.github/renovate.json5`. Vollständige Tests und Hardwarematrix müssen für
+den exakten Stand bestehen. Das Multi-Arch-Image wird beim Patch-Release
+verifiziert.
 
 ### Gruppe B — Bekannte Upstream-Limitierungen mit Bridge-Workaround
 
@@ -86,13 +96,12 @@ fällt fail-closed aus. Analog zu `volschin/eebus-go#2` für CDSF.
 Exit: CRHSF bietet eine fail-closed Capability-API; der Bridge-Inspector
 entfällt ersatzlos.
 
-**OPEN-B2 — CRHSF-Mode-ID-Auflösung und Post-Result-Refresh härten.**
-Quelle: RH Phase 3, offene Checkbox; `UPSTREAM_PATCHES.md` Known limitations.
-`crhsf.CRHSF.WriteOperationMode` wählt bei mehreren IDs desselben Mode-Typs den
-ersten Treffer und fordert nach akzeptiertem Write keine Liste neu an. Am VR940
-unkritisch (genau eine Heating-SystemFunction), für Multi-Zonen-Geräte nicht.
-Exit: Patch analog `volschin/eebus-go#4` (MRHSF) für CRHSF; Ambiguität schlägt
-fail-closed fehl, akzeptierte Writes lösen einen expliziten Refresh aus.
+**[x] OPEN-B2 — CRHSF-Modus eindeutig auflösen und nach Bestätigung erneut lesen.**
+
+Der gemeinsame Writer aus [Fork-PR #10](https://github.com/volschin/eebus-go/pull/10)
+akzeptiert wiederholte Verweise auf dieselbe Modus-ID. Bei mehreren passenden
+IDs bricht er ab. Nach Bestätigung fordert er die Systemfunktionsliste erneut
+an. Die Messung am VR940 bei schnellen Änderungen bleibt unter OPEN-D5 offen.
 
 **OPEN-B3 — Sentinel für verschwundene Features.**
 Quelle: RH §4.6 und Phase-3-Checkbox, DHW-Kontext, `UPSTREAM_PATCHES.md`.
@@ -231,8 +240,8 @@ Vendor-Parameter und befüllt `VendorName` wie `BrandName` aus der Brand
 `vendorCode` (IANA PEN), keinen Vendornamen. Die Bridge korrigiert
 `deviceClassificationManufacturerData` deshalb nach `Setup` selbst
 (`internal/eebus/announcement.go`).
-Ein Fork von `spine-go` ist bewusst ausgeschlossen: ein zweiter
-`replace`-Eintrag mit eigenem Patch-Inventar arbeitet direkt gegen OPEN-A3.
+Die Bridge bezieht `evcc-io/spine-go` direkt. Ein zusätzlicher eigener
+SPINE-Fork mit separatem Patch-Inventar bleibt ausgeschlossen.
 Der saubere Weg sind zwei Upstream-PRs — `vendorName` als Parameter in
 `spine.NewDeviceLocal` plus optionales Feld in `api.Configuration`.
 Exit: beide Upstream-PRs eingereicht; nach Merge entfällt die Bridge-Korrektur

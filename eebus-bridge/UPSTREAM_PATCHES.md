@@ -1,76 +1,63 @@
-# Upstream patch inventory
+# evcc integration and patch inventory
 
-The bridge currently pins commit `ad71b3c94e11` from the
-`github.com/volschin/eebus-go` branch `bridge-integration` because the required
-upstream changes have not been merged.
+The bridge imports [evcc-io/eebus-go](https://github.com/evcc-io/eebus-go)
+from `rollup` at [2c2e996bf1fd](https://github.com/evcc-io/eebus-go/commit/2c2e996bf1fd).
+The Go replacement selects [d51d56f2653d](https://github.com/volschin/eebus-go/commit/d51d56f2653d)
+from [volschin/eebus-go#11](https://github.com/volschin/eebus-go/pull/11).
+It includes [evcc-io/eebus-go#207](https://github.com/evcc-io/eebus-go/pull/207)
+at `dc4226201346`. The library keeps the evcc module path and selects
+SHIP `v1.0.0`, SPINE `d993f03f0a8b` and zeroconf `v3.1.0`.
 
-Upstream base: [`enbility/eebus-go v0.8.0`](https://github.com/enbility/eebus-go/releases/tag/v0.8.0)
-(`986d623190dc`), together with SHIP v0.7.0 and SPINE v0.8.0.
-All 15 heating and hot-water patch commits below are ancestors of the pinned
-fork revision. That revision also includes the event filtering, error wrapping,
-and scenario concurrency backports from
-[volschin/eebus-go#9](https://github.com/volschin/eebus-go/pull/9).
+## Updating the stack
 
-| Patch | Upstream base | Pinned commit | Purpose | Removal condition |
-|---|---|---|---|---|
-| [enbility/eebus-go#232](https://github.com/enbility/eebus-go/pull/232) | `363db3c5c262` | `165f97dcd85d` | Monitoring of Room Temperature (MRT) client | Remove this patch after #232 is merged into an eebus-go revision used by the bridge. |
-| [enbility/eebus-go#233](https://github.com/enbility/eebus-go/pull/233) | `363db3c5c262` | `34acc61a3015` | Monitoring of Outdoor Temperature (MOT) client | Remove this patch after #233 is merged into an eebus-go revision used by the bridge. |
-| [enbility/eebus-go#239](https://github.com/enbility/eebus-go/pull/239) | `363db3c5c262` | `237461d19a74` | HVAC and Setpoint client features, including write-operation gates and partial/full-list handling | Remove this patch after #239 is merged into an eebus-go revision used by the bridge. |
-| [enbility/eebus-go#240](https://github.com/enbility/eebus-go/pull/240) | `363db3c5c262` + #239 | `c72bfd7684db` | Configuration of Room Heating Temperature (CRHT), including result callbacks and fail-closed entity resolution | Remove this patch after #240 is merged into an eebus-go revision used by the bridge. |
-| [enbility/eebus-go#241](https://github.com/enbility/eebus-go/pull/241) | `363db3c5c262` + #239 | `c6415cc1680b` | Configuration of Room Heating System Function (CRHSF), including relation-safe writes and result callbacks | Remove this patch after #241 is merged into an eebus-go revision used by the bridge. |
-| [enbility/eebus-go#242](https://github.com/enbility/eebus-go/pull/242) | `363db3c5c262` + #239 | `a5640012fbd6` | Monitoring of Room Heating System Function (MRHSF) client | Remove this patch after #242 is merged into an eebus-go revision used by the bridge. |
-| [enbility/eebus-go#246](https://github.com/enbility/eebus-go/pull/246) | `363db3c5c262` | `327bff5d0ac3` | Monitoring of DHW System Function (MDSF) client | Remove this patch after #246 is merged into an eebus-go revision used by the bridge. |
-| [enbility/eebus-go#247](https://github.com/enbility/eebus-go/pull/247) | `363db3c5c262` | `7dc3d134d968` | Configuration of DHW System Function (CDSF), including relation-safe writes and result callbacks | Remove this patch after #247 is merged into an eebus-go revision used by the bridge. |
-| [enbility/eebus-go#249](https://github.com/enbility/eebus-go/pull/249) | `363db3c5c262` + #239 | `8659252c6d26` | Configuration of DHW Temperature (CDT) contribution with validated full-list writes | Remove this patch after #249 is merged into an eebus-go revision used by the bridge. |
-| [volschin/eebus-go#1](https://github.com/volschin/eebus-go/pull/1) | `7dc3d134d968` | `8a29b1ba99f0` | Fail-closed list merges, payload-level write tests, and stricter CDSF/CDT integration | Remove this patch after the corresponding follow-ups are merged upstream. |
-| [volschin/eebus-go#2](https://github.com/volschin/eebus-go/pull/2) | `a5640012fbd6` | `8f497bffeeb4` | Structured CDSF write capabilities and post-acceptance list refresh | Remove this patch after equivalent CDSF capability and refresh APIs are merged upstream. |
-| [volschin/eebus-go#3](https://github.com/volschin/eebus-go/pull/3) | `8f497bffeeb4` | `2845a153ae11` | Independent fail-closed capability resolution for optional CDSF scenarios | Remove this patch together with #2 after equivalent capability semantics are merged upstream. |
-| [volschin/eebus-go#4](https://github.com/volschin/eebus-go/pull/4) | `2845a153ae11` | `b40877d34a63` | Fail-closed MRHSF resolution when an HVAC room exposes multiple heating system functions | Remove this patch after equivalent MRHSF ambiguity handling is merged upstream. |
-| [volschin/eebus-go#5](https://github.com/volschin/eebus-go/pull/5) | `b40877d34a63` | `930469d6dd8e` | Complete, presence-safe CRHT room-air setpoint state with shared-ID deduplication and fail-closed ambiguity handling | Remove this patch after an equivalent CRHT state API is merged upstream. |
-| [volschin/eebus-go#6](https://github.com/volschin/eebus-go/pull/6) | `930469d6dd8e` | `3c6795b4d157` | Mode-independent, relation-safe CRHT room-air setpoint writes with validation and post-acceptance refresh | Remove this patch after an equivalent CRHT write API is merged upstream. |
+Fetch evcc's `rollup` into the library checkout. Compare the current base
+with the effective replacement using `git diff dc4226201346 d51d56f2653d -- features usecases go.mod`.
+Keep the fork's own CI. Check the behavior below against the new base,
+then update both eebus-go versions in the bridge and run `go mod tidy`.
+Renovate skips both eebus-go pins. Check the selected transport modules
+with `go list -m all`.
 
-The enbility PR rows are unmodified cherry-picks of their feature commits;
-#249 is our replacement contribution for the obsolete draft #132. The
-volschin rows contain the bridge integration hardening that is still being
-prepared for upstream follow-ups. Merge commits that only update a PR branch from `dev` are not
-part of the patch queue because the integration branch already contains the
-newer `enbility/dev` base. Monitoring of DHW Temperature (#226) is part of
-that base and has therefore been removed from the patch inventory. Remove the
-`replace` directive and this inventory once all listed patches are available in
-the eebus-go revision used by the bridge.
+Run the library and bridge race suites and the bridge gRPC integration
+tests. The library's separate `interop` module exercises local SHIP peers.
+Run `go test -race -count=1 -run 'Test(LPC|LPP|MPC|MGCP|Stress)/^fork-/^fork-' .`
+there to exercise the patched stack on both sides. The full matrix also
+includes legacy Enbility peers. In the initial comparison a legacy Energy
+Guard could send a wrong-sign limit that the receiving system applied.
+The evcc Energy Guard rejects those writes locally.
 
-## Known limitations (not yet filed upstream)
+## What evcc supplies
 
-- Upstream's full-list cache persistence change
-  ([enbility/eebus-go#261](https://github.com/enbility/eebus-go/pull/261))
-  restores the entire previous cached list when a write is rejected
-  (`features/client/feature.go`, `Feature.writeFullList`). If a newer write or
-  authoritative notification has already updated that list, a late rejection
-  overwrites the newer cache. A subsequent full-list write can therefore resend
-  superseded limit/key values. A focused regression test reproduces this on
-  both `0792a9f013a6` and the v0.8.0 fork integration. This affects
-  non-partial `LoadControl.WriteLimitData` and
-  `DeviceConfiguration.WriteKeyValues`, including the bridge's LPC/failsafe
-  writes, which do not wait for the device result. Production use of
-  non-partial LPC/failsafe writes requires a cache rollback fix. HVAC/Setpoint
-  heating and DHW writes use a separate path.
-- [SPINE #111](https://github.com/enbility/spine-go/pull/111) clears the
-  superseded SPINE connection's state on SHIP connection replacement. The
-  bridge retains the old entity references until the new SHIP connection is
-  reported as connected. Its connection health continues to count the old
-  heartbeat because the registry sees an already-connected SKI. A test from
-  the SHIP hub callbacks through SPINE and the LPC heartbeat handler confirmed
-  both gaps. Production acceptance requires proving that the bridge clears
-  the old references at replacement and waits for a new remote heartbeat.
-- `crhsf.CRHSF.WriteOperationMode` currently selects the first related mode ID
-  whose description has the requested type. It does not deduplicate identical
-  IDs or fail closed when several distinct IDs share that type. Unlike the
-  hardened CDSF writer, it also does not request
-  `HvacSystemFunctionListData` again after an accepted result. Room-heating
-  mode writes are hardware-accepted on the VR940 (single heating system
-  function, so the ambiguity never triggers there), but multi-zone devices
-  still need an upstream hardening patch for unambiguous mode resolution and
-  post-result refresh.
+The [previous inventory](https://github.com/volschin/eebus-ha-bridge/blob/b9cd98f/eebus-bridge/UPSTREAM_PATCHES.md)
+records the original 15 commits. All remain in history. The integration
+takes the following implementations directly from evcc.
+
+| Previous contribution | evcc-io/eebus-go implementation |
+|---|---|
+| MRT and MOT (Enbility #232, #233) | #25, #24 and shared temperature handling in #174 |
+| HVAC and Setpoint clients (#239) | #23, with write safeguards below |
+| CRHT and CRHSF (#240, #241) | #22 and #21, including shared actors, setpoint IDs and unit conversion |
+| MRHSF (#242 and volschin #4) | #20 and unique system function resolution in #97 |
+| MDSF and CDSF (#246, #247) | #16 and #15 with shared system function handling |
+| Runtime backports (volschin #9) | #5, #6, #12, #116 and #144 cover scenario concurrency, error wrapping and key filtering |
+| Electrical characteristic filters and measurement invalidations | #203 matches characteristic and connection IDs when present and delivers invalidations carrying only a value state |
+| SPINE event snapshot isolation | The selected SPINE revision includes [evcc-io/spine-go#92](https://github.com/evcc-io/spine-go/pull/92) |
+
+## Remaining differences
+
+| Fork commit | Behavior required before retiring the change |
+|---|---|
+| `9609fcd` | An Energy Guard read with missing watts returns unavailable. An explicit zero remains valid. With evcc #2 alone, Home Assistant could activate an inactive limit with a fabricated 0 W. |
+| `9ac81be` | Expose HVAC and Setpoint write permissions and preserve the HVAC merge-error classification used by the bridge. Full-list merge safeguards use evcc #224 and #207. |
+| `b854361` | Retain the fork CDT with complete constraint and step validation. [evcc #185](https://github.com/evcc-io/eebus-go/pull/185) is in the base and #207 adds shared write checks. The bridge continues to use its own DHW setpoint path. |
+| `f954655` | Preserve independent CDSF mode and boost capabilities, unique mode IDs and refresh after acceptance (volschin #1–3). Preserve complete CRHT room-air state and mode-independent writes with range, step and presence checks (#5–6). Heating and DHW tolerate an omitted mode-change flag and reject explicit false. |
+
+## Known limitations
+
+- The previous stack retained old entity references and heartbeat health on
+  SHIP connection replacement ([SPINE #111](https://github.com/enbility/spine-go/pull/111)).
+  The local interop tests exercise disconnect and reconnect. Simultaneous
+  connection replacement still needs a separate check on the new stack
+  for stale entities and a fresh remote heartbeat.
 - `crhsf.CRHSF` exposes no public `WriteCapabilities` equivalent, so the bridge
   cannot ask upstream whether an operation-mode write is permitted. Room
   heating therefore keeps a read-only bridge inspector
