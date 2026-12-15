@@ -8,10 +8,10 @@ import (
 	"math"
 	"time"
 
-	eebusapi "github.com/enbility/eebus-go/api"
-	usecase "github.com/enbility/eebus-go/usecases/usecase"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
+	eebusapi "github.com/evcc-io/eebus-go/api"
+	usecase "github.com/evcc-io/eebus-go/usecases/usecase"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
 	"github.com/volschin/eebus-bridge/internal/eebus"
 )
 

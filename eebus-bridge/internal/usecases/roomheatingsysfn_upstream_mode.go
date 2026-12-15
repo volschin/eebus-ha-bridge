@@ -7,10 +7,10 @@ import (
 	"slices"
 	"time"
 
-	eebusapi "github.com/enbility/eebus-go/api"
-	ucapi "github.com/enbility/eebus-go/usecases/api"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
+	eebusapi "github.com/evcc-io/eebus-go/api"
+	ucapi "github.com/evcc-io/eebus-go/usecases/api"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
 )
 
 // upstreamRoomHeatingOperationModeWriter delegates operation-mode writes to
@@ -103,7 +103,7 @@ func mapUpstreamRoomHeatingWriteError(err error) error {
 	if err == nil {
 		return nil
 	}
-	if errors.Is(err, eebusapi.ErrNotSupported) {
+	if errors.Is(err, eebusapi.ErrNotSupported) || errors.Is(err, eebusapi.ErrOperationOnFunctionNotSupported) {
 		return fmt.Errorf("%w: %v", ErrRoomHeatingSysFnNotWritable, err)
 	}
 	for _, unavailable := range []error{

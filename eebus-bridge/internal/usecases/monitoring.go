@@ -6,11 +6,11 @@ import (
 	"log"
 	"strings"
 
-	eebusapi "github.com/enbility/eebus-go/api"
-	"github.com/enbility/eebus-go/features/client"
-	mampc "github.com/enbility/eebus-go/usecases/ma/mpc"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
+	eebusapi "github.com/evcc-io/eebus-go/api"
+	"github.com/evcc-io/eebus-go/features/client"
+	mampc "github.com/evcc-io/eebus-go/usecases/ma/mpc"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
 	"github.com/volschin/eebus-bridge/internal/eebus"
 )
 
@@ -88,7 +88,7 @@ func (w *MonitoringWrapper) HandleEvent(ski string, device spineapi.DeviceRemote
 		eventType = eebus.EventTypeMonitoringEnergyConsumedUpdated
 	case mampc.DataUpdateEnergyProduced:
 		eventType = eebus.EventTypeMonitoringEnergyProducedUpdated
-	case mampc.DataUpdateCurrentsPerPhase:
+	case mampc.DataUpdateCurrentPerPhase:
 		eventType = eebus.EventTypeMonitoringCurrentsPerPhaseUpdated
 	case mampc.DataUpdateVoltagePerPhase:
 		eventType = eebus.EventTypeMonitoringVoltagePerPhaseUpdated

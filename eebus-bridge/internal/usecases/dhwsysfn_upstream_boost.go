@@ -5,9 +5,9 @@ import (
 	"errors"
 	"fmt"
 
-	eebusapi "github.com/enbility/eebus-go/api"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
+	eebusapi "github.com/evcc-io/eebus-go/api"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
 )
 
 // upstreamDHWBoostWriter delegates the one-time-DHW command to eebus-go CDSF
@@ -58,7 +58,7 @@ func mapUpstreamDHWWriteError(err error) error {
 	if err == nil {
 		return nil
 	}
-	if errors.Is(err, eebusapi.ErrNotSupported) {
+	if errors.Is(err, eebusapi.ErrNotSupported) || errors.Is(err, eebusapi.ErrOperationOnFunctionNotSupported) {
 		return fmt.Errorf("%w: %v", ErrDHWSysFnNotWritable, err)
 	}
 	for _, unavailable := range []error{

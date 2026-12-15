@@ -1,8 +1,8 @@
 package usecases
 
 import (
-	eebusapi "github.com/enbility/eebus-go/api"
-	spineapi "github.com/enbility/spine-go/api"
+	eebusapi "github.com/evcc-io/eebus-go/api"
+	spineapi "github.com/evcc-io/spine-go/api"
 
 	"github.com/volschin/eebus-bridge/internal/eebus"
 )

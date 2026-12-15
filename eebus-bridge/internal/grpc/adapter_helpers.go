@@ -5,7 +5,7 @@ import (
 	"log"
 	"time"
 
-	spineapi "github.com/enbility/spine-go/api"
+	spineapi "github.com/evcc-io/spine-go/api"
 	pb "github.com/volschin/eebus-bridge/gen/proto/eebus/v1"
 	"github.com/volschin/eebus-bridge/internal/eebus"
 	"google.golang.org/grpc/codes"

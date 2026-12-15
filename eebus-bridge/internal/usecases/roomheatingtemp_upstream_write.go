@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"time"
 
-	eebusapi "github.com/enbility/eebus-go/api"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
+	eebusapi "github.com/evcc-io/eebus-go/api"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
 )
 
 // upstreamRoomHeatingTemperatureWriter delegates the protocol write and
@@ -88,7 +88,7 @@ func mapUpstreamRoomHeatingTemperatureWriteError(err error) error {
 	if err == nil {
 		return nil
 	}
-	if errors.Is(err, eebusapi.ErrNotSupported) {
+	if errors.Is(err, eebusapi.ErrNotSupported) || errors.Is(err, eebusapi.ErrOperationOnFunctionNotSupported) {
 		return fmt.Errorf("%w: %v", ErrRoomHeatingNotWritable, err)
 	}
 	for _, unavailable := range []error{

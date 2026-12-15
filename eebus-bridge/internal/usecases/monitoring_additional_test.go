@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	eebusapi "github.com/enbility/eebus-go/api"
-	mampc "github.com/enbility/eebus-go/usecases/ma/mpc"
-	"github.com/enbility/spine-go/model"
+	eebusapi "github.com/evcc-io/eebus-go/api"
+	mampc "github.com/evcc-io/eebus-go/usecases/ma/mpc"
+	"github.com/evcc-io/spine-go/model"
 	"github.com/volschin/eebus-bridge/internal/eebus"
 )
 
@@ -52,7 +52,7 @@ func TestMonitoringRoutesRemainingEventTypes(t *testing.T) {
 	}{
 		{"power per phase", mampc.DataUpdatePowerPerPhase, eebus.EventTypeMonitoringPowerPerPhaseUpdated},
 		{"energy produced", mampc.DataUpdateEnergyProduced, eebus.EventTypeMonitoringEnergyProducedUpdated},
-		{"currents per phase", mampc.DataUpdateCurrentsPerPhase, eebus.EventTypeMonitoringCurrentsPerPhaseUpdated},
+		{"currents per phase", mampc.DataUpdateCurrentPerPhase, eebus.EventTypeMonitoringCurrentsPerPhaseUpdated},
 		{"voltage per phase", mampc.DataUpdateVoltagePerPhase, eebus.EventTypeMonitoringVoltagePerPhaseUpdated},
 		{"support", mampc.UseCaseSupportUpdate, eebus.EventTypeMonitoringUseCaseSupportUpdated},
 	}

@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	mampc "github.com/enbility/eebus-go/usecases/ma/mpc"
+	mampc "github.com/evcc-io/eebus-go/usecases/ma/mpc"
 	"github.com/volschin/eebus-bridge/internal/eebus"
 	"github.com/volschin/eebus-bridge/internal/usecases"
 )

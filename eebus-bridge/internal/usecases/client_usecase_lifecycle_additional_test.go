@@ -5,10 +5,10 @@ import (
 	"testing"
 	"time"
 
-	shipcert "github.com/enbility/ship-go/cert"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/mocks"
-	"github.com/enbility/spine-go/model"
+	shipcert "github.com/evcc-io/ship-go/cert"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/mocks"
+	"github.com/evcc-io/spine-go/model"
 	"github.com/volschin/eebus-bridge/internal/config"
 	"github.com/volschin/eebus-bridge/internal/eebus"
 )

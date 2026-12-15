@@ -29,7 +29,11 @@ There must never be an automatic per-request fallback from an upstream write to
 the legacy writer. Once a write may have reached the device, retrying it through a
 second implementation could execute the operation twice.
 
-## 2. Context and current state
+## 2. Historical baseline
+
+The bridge now tracks `evcc-io/eebus-go` on `rollup`. See the
+[patch inventory](../eebus-bridge/UPSTREAM_PATCHES.md) for the current
+replacement and [open items](open-items-consolidation-spec.md) for phase 5.
 
 The released bridge version at the time of this specification is `v0.14.4`.
 It pins:
@@ -461,8 +465,8 @@ Exit criteria:
 
 Work:
 
-1. Confirm #239, #246, #247 and the required hardening follow-ups are present in
-   the selected upstream revision.
+1. Verify the HVAC, MDSF and CDSF requirements against evcc-io/eebus-go
+   using the remaining checks in OPEN-A2.
 2. Rebuild `bridge-integration` on the new upstream base and remove merged
    patches from `UPSTREAM_PATCHES.md`.
 3. Repeat unit, integration and hardware tests against the exact upstream commit.
@@ -471,7 +475,7 @@ Work:
 
 Exit criteria:
 
-- `go list -m` resolves `github.com/enbility/eebus-go` directly to upstream.
+- `go list -m` resolves `github.com/evcc-io/eebus-go` directly to upstream.
 - `UPSTREAM_PATCHES.md` contains no obsolete CDSF patch.
 - No bridge release depends on a moving branch or unreviewed PR head.
 

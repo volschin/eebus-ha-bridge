@@ -3,11 +3,11 @@ package usecases
 import (
 	"testing"
 
-	cemohpcf "github.com/enbility/eebus-go/usecases/cem/ohpcf"
-	spineapi "github.com/enbility/spine-go/api"
-	spinemocks "github.com/enbility/spine-go/mocks"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/spine"
+	cemohpcf "github.com/evcc-io/eebus-go/usecases/cem/ohpcf"
+	spineapi "github.com/evcc-io/spine-go/api"
+	spinemocks "github.com/evcc-io/spine-go/mocks"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/spine"
 	"github.com/stretchr/testify/mock"
 )
 
