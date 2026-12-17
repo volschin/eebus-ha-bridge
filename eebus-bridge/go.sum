@@ -6,6 +6,8 @@ github.com/evcc-io/spine-go v1.0.2-0.20261213203508-d993f03f0a8b h1:lA5RN3mASD8H
 github.com/evcc-io/spine-go v1.0.2-0.20261213203508-d993f03f0a8b/go.mod h1:6sxErBwVXaBvqXdj90VhsWkmec5iUJAevRY6jJPAkV4=
 github.com/evcc-io/spine-go v1.0.2-0.20261214114739-b090d01fa38d h1:k4EtffnLio5TBaXwsHSA3UL7xhZ5QRjJjC0vUCGPujc=
 github.com/evcc-io/spine-go v1.0.2-0.20261214114739-b090d01fa38d/go.mod h1:RInashi3QVzsVzxHVO2JZzNDvUWu7zBFyHfpUYkHgRQ=
+github.com/evcc-io/spine-go v1.0.2-0.20261216130519-6bd04f3a5d4b h1:aB8ufvCHQFR1RoO4QNFuzGFLfDUK2ACzYpmSUPkdu5A=
+github.com/evcc-io/spine-go v1.0.2-0.20261216130519-6bd04f3a5d4b/go.mod h1:RInashi3QVzsVzxHVO2JZzNDvUWu7zBFyHfpUYkHgRQ=
 github.com/evcc-io/zeroconf/v3 v3.1.0 h1:TSWenv/sdHuXq8bp7oyWIU6ZatP+Jv7TPNjUbiw+lkY=
 github.com/evcc-io/zeroconf/v3 v3.1.0/go.mod h1:hSSkZK8esQIVQkqUlB0iCkSqe05Ps5wlZJla0/WHOw8=
 github.com/godbus/dbus/v5 v5.2.2 h1:TUR3TgtSVDmjiXOgAAyaZbYmIeP3DPkld3jgKGV8mXQ=
